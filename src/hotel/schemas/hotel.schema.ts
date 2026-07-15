@@ -5,7 +5,7 @@ export type HotelDocument = HydratedDocument<Hotel>;
 
 @Schema({
   timestamps: true,
-  collection: 'hotels'
+  collection: 'hotels',
 })
 export class Hotel {
   @Prop({ required: true, trim: true })
