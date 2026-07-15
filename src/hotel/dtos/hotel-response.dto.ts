@@ -1,23 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
 import { HotelDocument } from '../schemas/hotel.schema';
 
 export class HotelResponseDto {
-  @ApiProperty()
   readonly id: string;
-
-  @ApiProperty()
   readonly name: string;
-
-  @ApiProperty()
   readonly description: string;
-
-  @ApiProperty()
   readonly city: string;
-
-  @ApiProperty()
   readonly state: string;
-
-  @ApiProperty()
   readonly country: string;
 
   constructor(entity: HotelDocument) {
