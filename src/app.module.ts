@@ -2,12 +2,18 @@ import { Module } from '@nestjs/common';
 import { TerminusModule } from '@nestjs/terminus';
 import { HttpModule } from '@nestjs/axios';
 import { LoggerModule } from 'nestjs-pino';
+import { HotelModule } from './hotel/hotel.module';
+import { MongooseModule } from '@nestjs/mongoose';
+
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { HealthController } from './health/health.controller';
+
+import { AppService } from './app.service';
 
 @Module({
   imports: [
+    MongooseModule.forRoot('mongodb://localhost:27017/bookher-and-bed'),
+    HotelModule,
     TerminusModule,
     HttpModule,
     LoggerModule.forRoot({
