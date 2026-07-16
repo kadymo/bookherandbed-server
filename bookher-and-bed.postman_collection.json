@@ -43,7 +43,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"name\": \"Grand Plaza Hotel\",\n    \"description\": \"A luxury hotel located in the heart of the city.\",\n    \"city\": \"São Paulo\",\n    \"state\": \"SP\",\n    \"country\": \"Brazil\"\n}"
+							"raw": "{\n    \"name\": \"Grand Plaza Hotel\",\n    \"description\": \"A luxury hotel located in the heart of the city.\",\n    \"zipCode\": \"01310-100\",\n    \"city\": \"São Paulo\",\n    \"state\": \"SP\",\n    \"country\": \"Brazil\",\n    \"location\": {\n        \"type\": \"Point\",\n        \"coordinates\": [-46.6562, -23.5614]\n    }\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/hotels",

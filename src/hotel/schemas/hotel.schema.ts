@@ -35,7 +35,7 @@ export class Hotel {
   @Prop({ required: true, trim: true })
   country: string;
 
-  @Prop({ type: LocationPoint, required: false })
+  @Prop({ type: SchemaFactory.createForClass(LocationPoint), required: false })
   location: LocationPoint;
 }
 
