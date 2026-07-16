@@ -1,4 +1,4 @@
-import { HotelDocument } from '../schemas/hotel.schema';
+import { HotelDocument, LocationPoint } from '../schemas/hotel.schema';
 
 export class HotelResponseDto {
   readonly id: string;
@@ -7,6 +7,7 @@ export class HotelResponseDto {
   readonly city: string;
   readonly state: string;
   readonly country: string;
+  readonly location: LocationPoint;
 
   constructor(entity: HotelDocument) {
     this.id = entity._id.toString();
@@ -15,5 +16,6 @@ export class HotelResponseDto {
     this.city = entity.city;
     this.state = entity.state;
     this.country = entity.country;
+    this.location = entity.location;
   }
 }

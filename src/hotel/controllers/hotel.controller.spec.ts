@@ -43,9 +43,14 @@ describe('HotelController', () => {
       const createDto = {
         name: 'Grand Plaza',
         description: 'Luxury hotel',
+        zipCode: '01000-000',
         city: 'São Paulo',
         state: 'SP',
         country: 'Brazil',
+        location: {
+          type: 'Point' as const,
+          coordinates: [-46.6333, -23.5505],
+        },
       };
       const mockId = new Types.ObjectId();
       const mockHotelDoc = {
@@ -74,17 +79,21 @@ describe('HotelController', () => {
           _id: mockId1,
           name: 'Hotel 1',
           description: 'Desc 1',
+          zipCode: '11111-111',
           city: 'City 1',
           state: 'State 1',
           country: 'Country 1',
+          location: { type: 'Point', coordinates: [10, 20] },
         },
         {
           _id: mockId2,
           name: 'Hotel 2',
           description: 'Desc 2',
+          zipCode: '22222-222',
           city: 'City 2',
           state: 'State 2',
           country: 'Country 2',
+          location: { type: 'Point', coordinates: [30, 40] },
         },
       ];
 
@@ -109,9 +118,11 @@ describe('HotelController', () => {
         _id: mockId,
         name: 'Grand Plaza',
         description: 'Luxury hotel',
+        zipCode: '01000-000',
         city: 'São Paulo',
         state: 'SP',
         country: 'Brazil',
+        location: { type: 'Point', coordinates: [-46.6333, -23.5505] },
       };
 
       service.findOne.mockResolvedValue(
@@ -134,9 +145,11 @@ describe('HotelController', () => {
         _id: mockId,
         name: 'Updated Name',
         description: 'Luxury hotel',
+        zipCode: '01000-000',
         city: 'São Paulo',
         state: 'SP',
         country: 'Brazil',
+        location: { type: 'Point', coordinates: [-46.6333, -23.5505] },
       };
 
       service.update.mockResolvedValue(
@@ -161,9 +174,11 @@ describe('HotelController', () => {
         _id: mockId,
         name: 'Deleted Hotel',
         description: 'Luxury hotel',
+        zipCode: '01000-000',
         city: 'São Paulo',
         state: 'SP',
         country: 'Brazil',
+        location: { type: 'Point', coordinates: [-46.6333, -23.5505] },
       };
 
       service.remove.mockResolvedValue(

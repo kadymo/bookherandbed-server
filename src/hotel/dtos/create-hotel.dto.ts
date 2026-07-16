@@ -1,4 +1,6 @@
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { LocationPointDto } from './location.dto';
 
 export class CreateHotelDto {
   @IsString()
@@ -11,6 +13,10 @@ export class CreateHotelDto {
 
   @IsString()
   @IsNotEmpty()
+  readonly zipCode: string;
+
+  @IsString()
+  @IsNotEmpty()
   readonly city: string;
 
   @IsString()
@@ -20,4 +26,9 @@ export class CreateHotelDto {
   @IsString()
   @IsNotEmpty()
   readonly country: string;
+
+  @IsNotEmpty()
+  @ValidateNested()
+  @Type(() => LocationPointDto)
+  readonly location: LocationPointDto;
 }

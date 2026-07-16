@@ -4,7 +4,7 @@ import { HydratedDocument } from 'mongoose';
 export type HotelDocument = HydratedDocument<Hotel>;
 
 @Schema({ _id: false })
-class LocationPoint {
+export class LocationPoint {
   @Prop({ type: String, enum: ['Point'], default: 'Point' })
   type: string;
 

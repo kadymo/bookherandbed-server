@@ -49,9 +49,14 @@ describe('HotelService', () => {
       const createDto = {
         name: 'Grand Plaza',
         description: 'Luxury hotel',
+        zipCode: '01000-000',
         city: 'São Paulo',
         state: 'SP',
         country: 'Brazil',
+        location: {
+          type: 'Point' as const,
+          coordinates: [-46.6333, -23.5505],
+        },
       };
 
       const result = await service.create(createDto);
