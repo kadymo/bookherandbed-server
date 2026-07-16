@@ -1,0 +1,151 @@
+{
+	"info": {
+		"_postman_id": "c62fb3a6-b519-4824-ad81-e771e8f2e2d9",
+		"name": "BookHer & Bed API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "General",
+			"item": [
+				{
+					"name": "Get Hello",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Hotels",
+			"item": [
+				{
+					"name": "Create Hotel",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Grand Plaza Hotel\",\n    \"description\": \"A luxury hotel located in the heart of the city.\",\n    \"zipCode\": \"01310-100\",\n    \"city\": \"São Paulo\",\n    \"state\": \"SP\",\n    \"country\": \"Brazil\",\n    \"location\": {\n        \"type\": \"Point\",\n        \"coordinates\": [-46.6562, -23.5614]\n    }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hotels",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hotels"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Hotels",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hotels",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hotels"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Hotel By Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hotels/64b5f9e8a71d7c3b2f518e10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hotels",
+								"64b5f9e8a71d7c3b2f518e10"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Hotel",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Grand Plaza Hotel Luxury Edition\",\n    \"description\": \"An ultra-luxury hotel.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hotels/64b5f9e8a71d7c3b2f518e10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hotels",
+								"64b5f9e8a71d7c3b2f518e10"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Hotel",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hotels/64b5f9e8a71d7c3b2f518e10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hotels",
+								"64b5f9e8a71d7c3b2f518e10"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	]
+}
