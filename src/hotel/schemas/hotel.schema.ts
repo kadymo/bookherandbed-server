@@ -3,6 +3,15 @@ import { HydratedDocument } from 'mongoose';
 
 export type HotelDocument = HydratedDocument<Hotel>;
 
+@Schema({ _id: false })
+class LocationPoint {
+  @Prop({ type: String, enum: ['Point'], default: 'Point' })
+  type: string;
+
+  @Prop({ type: [Number], required: true })
+  coordinates: number[];
+}
+
 @Schema({
   timestamps: true,
   collection: 'hotels',
@@ -15,6 +24,9 @@ export class Hotel {
   description: string;
 
   @Prop({ required: true, trim: true })
+  zipCode: string;
+
+  @Prop({ required: true, trim: true })
   city: string;
 
   @Prop({ required: true, trim: true })
@@ -22,6 +34,11 @@ export class Hotel {
 
   @Prop({ required: true, trim: true })
   country: string;
+
+  @Prop({ type: LocationPoint, required: false })
+  location: LocationPoint;
 }
 
 export const HotelSchema = SchemaFactory.createForClass(Hotel);
+
+HotelSchema.index({ location: '2dsphere' });
