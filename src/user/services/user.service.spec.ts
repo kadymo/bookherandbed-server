@@ -94,19 +94,27 @@ describe('UserService', () => {
       const mockUser = {
         _id: 'id',
         email: 'test@example.com',
-        username: 'Updated Name',
+        username: 'Old Name',
+        save: jest.fn().mockResolvedValue({
+          _id: 'id',
+          email: 'test@example.com',
+          username: 'Updated Name',
+        }),
       };
-      model.findByIdAndUpdate.mockReturnValue({
+      model.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockUser),
       });
 
       const result = await service.update('id', updateDto);
-      expect(result).toEqual(mockUser);
-      expect(model.findByIdAndUpdate).toHaveBeenCalledWith(
-        'id',
-        { username: 'Updated Name' },
-        { new: true, runValidators: true },
-      );
+      expect(result).toEqual({
+        _id: 'id',
+        email: 'test@example.com',
+        username: 'Updated Name',
+      });
+      expect(mockUser.username).toBe('Updated Name');
+      expect(mockUser.save).toHaveBeenCalled();
+      expect(model.findById).toHaveBeenCalledWith('id');
+      expect(model.findByIdAndUpdate).not.toHaveBeenCalled();
     });
 
     it('should hash password when updating with password', async () => {
@@ -116,36 +124,42 @@ describe('UserService', () => {
       const mockUser = {
         _id: 'id',
         email: 'test@example.com',
-        username: 'Updated Name',
-        passwordHash: expectedHashed,
+        username: 'Old Name',
+        save: jest.fn().mockResolvedValue({
+          _id: 'id',
+          email: 'test@example.com',
+          username: 'Updated Name',
+          passwordHash: expectedHashed,
+        }),
       };
-      model.findByIdAndUpdate.mockReturnValue({
+      model.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockUser),
       });
 
       const result = await service.update('id', updateDto);
       expect(bcrypt.hash).toHaveBeenCalledWith('newPassword', 10);
-      expect(model.findByIdAndUpdate).toHaveBeenCalledWith(
-        'id',
-        { username: 'Updated Name', passwordHash: expectedHashed },
-        { new: true, runValidators: true },
-      );
-      expect(result).toEqual(mockUser);
+      expect(mockUser.passwordHash).toBe(expectedHashed);
+      expect(mockUser.username).toBe('Updated Name');
+      expect(mockUser.save).toHaveBeenCalled();
+      expect(result).toEqual({
+        _id: 'id',
+        email: 'test@example.com',
+        username: 'Updated Name',
+        passwordHash: expectedHashed,
+      });
+      expect(model.findById).toHaveBeenCalledWith('id');
     });
 
     it('should throw NotFoundException if user is not found on update', async () => {
-      model.findByIdAndUpdate.mockReturnValue({
+      model.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(null),
       });
 
       await expect(
         service.update('id', { username: 'New Name' }),
       ).rejects.toThrow(NotFoundException);
-      expect(model.findByIdAndUpdate).toHaveBeenCalledWith(
-        'id',
-        { username: 'New Name' },
-        { new: true, runValidators: true },
-      );
+      expect(model.findById).toHaveBeenCalledWith('id');
+      expect(model.findByIdAndUpdate).not.toHaveBeenCalled();
     });
   });
 
