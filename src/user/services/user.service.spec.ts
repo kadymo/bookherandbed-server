@@ -90,11 +90,11 @@ describe('UserService', () => {
 
   describe('update', () => {
     it('should update and return a user if found (without password)', async () => {
-      const updateDto = { name: 'Updated Name' };
+      const updateDto = { username: 'Updated Name' };
       const mockUser = {
         _id: 'id',
         email: 'test@example.com',
-        name: 'Updated Name',
+        username: 'Updated Name',
       };
       model.findByIdAndUpdate.mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockUser),
@@ -104,19 +104,19 @@ describe('UserService', () => {
       expect(result).toEqual(mockUser);
       expect(model.findByIdAndUpdate).toHaveBeenCalledWith(
         'id',
-        { name: 'Updated Name' },
+        { username: 'Updated Name' },
         { new: true, runValidators: true },
       );
     });
 
     it('should hash password when updating with password', async () => {
-      const updateDto = { password: 'newPassword', name: 'Updated Name' };
+      const updateDto = { password: 'newPassword', username: 'Updated Name' };
       const expectedHashed = 'hashedPassword';
       (bcrypt.hash as jest.Mock).mockResolvedValue(expectedHashed);
       const mockUser = {
         _id: 'id',
         email: 'test@example.com',
-        name: 'Updated Name',
+        username: 'Updated Name',
         passwordHash: expectedHashed,
       };
       model.findByIdAndUpdate.mockReturnValue({
@@ -127,7 +127,7 @@ describe('UserService', () => {
       expect(bcrypt.hash).toHaveBeenCalledWith('newPassword', 10);
       expect(model.findByIdAndUpdate).toHaveBeenCalledWith(
         'id',
-        { name: 'Updated Name', passwordHash: expectedHashed },
+        { username: 'Updated Name', passwordHash: expectedHashed },
         { new: true, runValidators: true },
       );
       expect(result).toEqual(mockUser);
@@ -138,12 +138,12 @@ describe('UserService', () => {
         exec: jest.fn().mockResolvedValue(null),
       });
 
-      await expect(service.update('id', { name: 'New Name' })).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.update('id', { username: 'New Name' }),
+      ).rejects.toThrow(NotFoundException);
       expect(model.findByIdAndUpdate).toHaveBeenCalledWith(
         'id',
-        { name: 'New Name' },
+        { username: 'New Name' },
         { new: true, runValidators: true },
       );
     });
