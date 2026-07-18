@@ -39,13 +39,9 @@ export class UserService {
   ): Promise<UserDocument> {
     const { password, ...rest } = updateUserDto;
 
-    const updateData: Partial<User> = {};
-
-    Object.entries(rest).forEach(([key, value]) => {
-      if (typeof value !== 'undefined') {
-        updateData[key as keyof User] = value as any;
-      }
-    });
+    const updateData = Object.fromEntries(
+      Object.entries(rest).filter(([, value]) => typeof value !== 'undefined'),
+    ) as Partial<User>;
 
     if (password) {
       updateData.passwordHash = await bcrypt.hash(password, 10);
@@ -57,9 +53,7 @@ export class UserService {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
 
-    Object.entries(updateData).forEach(([key, value]) => {
-      (user as any)[key] = value;
-    });
+    Object.assign(user, updateData);
 
     return user.save();
   }
