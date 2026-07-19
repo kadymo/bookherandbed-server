@@ -9,6 +9,7 @@ import { AppController } from './app.controller';
 import { HealthController } from './health/health.controller';
 
 import { AppService } from './app.service';
+import { RoomModule } from './room/room.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { AppService } from './app.service';
         },
       },
     }),
+    RoomModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
