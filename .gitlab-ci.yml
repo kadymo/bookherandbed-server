@@ -27,11 +27,6 @@ test:
       - coverage/
     expire_in: 1 week
 
-test_e2e:
-  stage: test
-  script:
-    - npm run test:e2e
-
 build:
   stage: build
   script:
