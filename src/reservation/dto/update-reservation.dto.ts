@@ -1,4 +1,7 @@
-import { PartialType } from '@nestjs/swagger';
 import { CreateReservationDto } from './create-reservation.dto';
+import { OmitType } from '@nestjs/mapped-types';
 
-export class UpdateReservationDto extends PartialType(CreateReservationDto) {}
+export class UpdateReservationDto extends OmitType(CreateReservationDto, [
+  'userId',
+  'hotelId',
+]) {}
