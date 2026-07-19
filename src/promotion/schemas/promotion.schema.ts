@@ -2,7 +2,10 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 import { PromotionType } from '../enum/promotion-type.enum';
 
-export type PromotionDocument = HydratedDocument<Promotion>;
+export type PromotionDocument = HydratedDocument<Promotion> & {
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 @Schema({
   timestamps: true,

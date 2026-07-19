@@ -21,7 +21,7 @@ export class PromotionResponseDto {
     this.isActive = entity.isActive;
     this.startDate = entity.startDate;
     this.endDate = entity.endDate;
-    this.createdAt = entity.createdAt as Date;
-    this.updatedAt = entity.updatedAt as Date;
+    this.createdAt = entity.createdAt;
+    this.updatedAt = entity.updatedAt;
   }
 }
