@@ -4,6 +4,7 @@ import { HttpModule } from '@nestjs/axios';
 import { LoggerModule } from 'nestjs-pino';
 import { HotelModule } from './hotel/hotel.module';
 import { MongooseModule } from '@nestjs/mongoose';
+import { PromotionModule } from './promotion/promotion.module';
 import { UserModule } from './user/user.module';
 
 import { AppController } from './app.controller';
@@ -16,6 +17,7 @@ import { AppService } from './app.service';
     MongooseModule.forRoot('mongodb://localhost:27017/bookher-and-bed'),
     HotelModule,
     UserModule,
+    PromotionModule,
     TerminusModule,
     HttpModule,
     LoggerModule.forRoot({
