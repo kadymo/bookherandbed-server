@@ -121,7 +121,13 @@ describe('UserService', () => {
       const updateDto = { password: 'newPassword', username: 'Updated Name' };
       const expectedHashed = 'hashedPassword';
       (bcrypt.hash as jest.Mock).mockResolvedValue(expectedHashed);
-      const mockUser = {
+      const mockUser: {
+        _id: string;
+        email: string;
+        username: string;
+        passwordHash?: string;
+        save: jest.Mock;
+      } = {
         _id: 'id',
         email: 'test@example.com',
         username: 'Old Name',
