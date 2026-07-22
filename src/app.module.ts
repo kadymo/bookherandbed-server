@@ -13,6 +13,7 @@ import { HealthController } from './health/health.controller';
 import { AppService } from './app.service';
 import { RoomModule } from './room/room.module';
 import { ReservationModule } from './reservation/reservation.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { ReservationModule } from './reservation/reservation.module';
     }),
     RoomModule,
     ReservationModule,
+    AuthModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
