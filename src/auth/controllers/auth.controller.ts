@@ -1,8 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
-import { LoginDto } from '../dtos/login.dto';
+import { Controller } from '@nestjs/common';
 
 @Controller('auth')
-export class AuthController {
-  @Post('login')
-  login(@Body() loginDto: LoginDto) {}
-}
+export class AuthController {}

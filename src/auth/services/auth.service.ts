@@ -6,10 +6,14 @@ import {
 import * as bcrypt from 'bcrypt';
 import { User } from 'src/user/schemas/user.schema';
 import { UserService } from 'src/user/services/user.service';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly usersService: UserService) {}
+  constructor(
+    private readonly usersService: UserService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   async validateUser(
     email: string,
@@ -30,6 +34,17 @@ export class AuthService {
     const plainUser = user.toObject();
     const result = { ...plainUser } as Partial<typeof plainUser>;
     delete result.passwordHash;
+
     return result as Omit<User, 'passwordHash'>;
+  }
+
+  async login(user: Omit<User, 'passwordHash'> & { _id?: string }) {
+    const payload = {
+      username: user.username,
+      sub: user._id?.toString() ?? '',
+    };
+    return {
+      access_token: await this.jwtService.signAsync(payload),
+    };
   }
 }
