@@ -3,10 +3,10 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
-import { User } from 'src/user/schemas/user.schema';
-import { UserService } from 'src/user/services/user.service';
 import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+import { User } from '../../user/schemas/user.schema';
+import { UserService } from '../../user/services/user.service';
 
 @Injectable()
 export class AuthService {
