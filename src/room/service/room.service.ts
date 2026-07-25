@@ -17,19 +17,32 @@ export class RoomService {
     return this.roomModel.find().exec();
   }
 
-  async findOne(id: string) {
+  async findOne(id: string): Promise<RoomDocument> {
     const roomFound = await this.roomModel.findById(id).exec();
     if (!roomFound) {
-      throw new NotFoundException(`User not found ${id}`);
+      throw new NotFoundException(`Room with ID ${id} not found`);
     }
     return roomFound;
   }
 
-  async update(id: string, updateRoomDto: UpdateRoomDto) {
-    return this.roomModel.findOneAndUpdate({ _id: id }, updateRoomDto);
+  async update(
+    id: string,
+    updateRoomDto: UpdateRoomDto,
+  ): Promise<RoomDocument> {
+    const updatedRoom = await this.roomModel
+      .findByIdAndUpdate(id, updateRoomDto, { new: true })
+      .exec();
+    if (!updatedRoom) {
+      throw new NotFoundException(`Room with ID ${id} not found`);
+    }
+    return updatedRoom;
   }
 
-  async remove(id: string) {
-    await this.roomModel.findByIdAndDelete(id);
+  async remove(id: string): Promise<RoomDocument> {
+    const deletedRoom = await this.roomModel.findByIdAndDelete(id).exec();
+    if (!deletedRoom) {
+      throw new NotFoundException(`Room with ID ${id} not found`);
+    }
+    return deletedRoom;
   }
 }

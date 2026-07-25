@@ -50,6 +50,24 @@ describe('UserService', () => {
     expect(service).toBeDefined();
   });
 
+  describe('create', () => {
+    it('should throw BadRequestException if duplicate key error 11000 occurs', async () => {
+      const createUserDto = {
+        username: 'existing',
+        email: 'existing@example.com',
+        password: 'password123',
+      };
+      mockUserModel.mockImplementationOnce(() => ({
+        ...createUserDto,
+        save: jest.fn().mockRejectedValue({ code: 11000 }),
+      }));
+
+      await expect(service.create(createUserDto)).rejects.toThrow(
+        'Email or username already exists',
+      );
+    });
+  });
+
   describe('findAll', () => {
     it('should return an array of users', async () => {
       const mockUsers = [
@@ -121,7 +139,13 @@ describe('UserService', () => {
       const updateDto = { password: 'newPassword', username: 'Updated Name' };
       const expectedHashed = 'hashedPassword';
       (bcrypt.hash as jest.Mock).mockResolvedValue(expectedHashed);
-      const mockUser = {
+      const mockUser: {
+        _id: string;
+        email: string;
+        username: string;
+        passwordHash?: string;
+        save: jest.Mock;
+      } = {
         _id: 'id',
         email: 'test@example.com',
         username: 'Old Name',

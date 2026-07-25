@@ -6,14 +6,19 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { PromotionService } from '../services/promotion.service';
 import { CreatePromotionDto } from '../dtos/create-promotion.dto';
 import { UpdatePromotionDto } from '../dtos/update-promotion.dto';
 import { PromotionResponseDto } from '../dtos/promotion-response.dto';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { UserRole } from '../../user/enum/user.role';
 
 @ApiTags('promotions')
 @Controller('promotions')
@@ -21,6 +26,9 @@ export class PromotionController {
   constructor(private readonly promotionService: PromotionService) {}
 
   @Post()
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   async create(
     @Body() createPromotionDto: CreatePromotionDto,
   ): Promise<PromotionResponseDto> {
@@ -43,6 +51,9 @@ export class PromotionController {
   }
 
   @Patch(':id')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   async update(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Body() updatePromotionDto: UpdatePromotionDto,
@@ -55,6 +66,9 @@ export class PromotionController {
   }
 
   @Delete(':id')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   async remove(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
   ): Promise<PromotionResponseDto> {
