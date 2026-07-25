@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
@@ -18,7 +22,14 @@ export class UserService {
       ...createUserDto,
       passwordHash: hashedPassword,
     });
-    return createdUser.save();
+    try {
+      return await createdUser.save();
+    } catch (error: any) {
+      if (error?.code === 11000) {
+        throw new BadRequestException('Email or username already exists');
+      }
+      throw error;
+    }
   }
 
   async findAll(): Promise<UserDocument[]> {
@@ -55,7 +66,14 @@ export class UserService {
 
     Object.assign(user, updateData);
 
-    return user.save();
+    try {
+      return await user.save();
+    } catch (error: any) {
+      if (error?.code === 11000) {
+        throw new BadRequestException('Email or username already exists');
+      }
+      throw error;
+    }
   }
 
   async remove(id: string): Promise<UserDocument> {

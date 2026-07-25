@@ -50,6 +50,24 @@ describe('UserService', () => {
     expect(service).toBeDefined();
   });
 
+  describe('create', () => {
+    it('should throw BadRequestException if duplicate key error 11000 occurs', async () => {
+      const createUserDto = {
+        username: 'existing',
+        email: 'existing@example.com',
+        password: 'password123',
+      };
+      mockUserModel.mockImplementationOnce(() => ({
+        ...createUserDto,
+        save: jest.fn().mockRejectedValue({ code: 11000 }),
+      }));
+
+      await expect(service.create(createUserDto)).rejects.toThrow(
+        'Email or username already exists',
+      );
+    });
+  });
+
   describe('findAll', () => {
     it('should return an array of users', async () => {
       const mockUsers = [
