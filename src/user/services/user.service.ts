@@ -24,8 +24,8 @@ export class UserService {
     });
     try {
       return await createdUser.save();
-    } catch (error: any) {
-      if (error?.code === 11000) {
+    } catch (error: unknown) {
+      if ((error as { code?: number })?.code === 11000) {
         throw new BadRequestException('Email or username already exists');
       }
       throw error;
@@ -68,8 +68,8 @@ export class UserService {
 
     try {
       return await user.save();
-    } catch (error: any) {
-      if (error?.code === 11000) {
+    } catch (error: unknown) {
+      if ((error as { code?: number })?.code === 11000) {
         throw new BadRequestException('Email or username already exists');
       }
       throw error;
