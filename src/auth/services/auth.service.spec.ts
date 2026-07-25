@@ -1,9 +1,10 @@
-import { NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import { UserService } from '../../user/services/user.service';
 import { AuthService } from './auth.service';
+import { UserRole } from '../../user/enum/user.role';
 
 jest.mock('bcrypt', () => ({
   compare: jest.fn(),
@@ -11,12 +12,13 @@ jest.mock('bcrypt', () => ({
 
 describe('AuthService', () => {
   let service: AuthService;
-  let usersService: { findByEmail: jest.Mock };
+  let usersService: { findByEmail: jest.Mock; create: jest.Mock };
   let jwtService: { signAsync: jest.Mock };
 
   beforeEach(async () => {
     usersService = {
       findByEmail: jest.fn(),
+      create: jest.fn(),
     };
 
     jwtService = {
@@ -50,18 +52,16 @@ describe('AuthService', () => {
       username: 'testuser',
       email: 'test@example.com',
       passwordHash: 'hashed-password',
-      toObject: () => ({
-        _id: 'user-id',
-        username: 'testuser',
-        email: 'test@example.com',
-        passwordHash: 'hashed-password',
-      }),
+      role: UserRole.USER,
     };
 
     usersService.findByEmail.mockResolvedValue(mockUser);
     (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
-    const result = await service.validateUser('test@example.com', 'plain-password');
+    const result = await service.validateUser(
+      'test@example.com',
+      'plain-password',
+    );
 
     expect(usersService.findByEmail).toHaveBeenCalledWith('test@example.com');
     expect(bcrypt.compare).toHaveBeenCalledWith(
@@ -69,18 +69,19 @@ describe('AuthService', () => {
       'hashed-password',
     );
     expect(result).toEqual({
-      _id: 'user-id',
+      id: 'user-id',
       username: 'testuser',
       email: 'test@example.com',
+      role: UserRole.USER,
     });
   });
 
-  it('should throw NotFoundException when user is not found', async () => {
+  it('should throw UnauthorizedException when user is not found', async () => {
     usersService.findByEmail.mockResolvedValue(null);
 
     await expect(
       service.validateUser('missing@example.com', 'password'),
-    ).rejects.toThrow(NotFoundException);
+    ).rejects.toThrow(UnauthorizedException);
   });
 
   it('should throw UnauthorizedException when password is invalid', async () => {
@@ -105,15 +106,45 @@ describe('AuthService', () => {
     jwtService.signAsync.mockResolvedValue('jwt-token');
 
     const result = await service.login({
-      _id: 'user-id',
+      id: 'user-id',
       username: 'testuser',
       email: 'test@example.com',
+      role: UserRole.USER,
     });
 
     expect(jwtService.signAsync).toHaveBeenCalledWith({
       username: 'testuser',
+      email: 'test@example.com',
+      role: UserRole.USER,
       sub: 'user-id',
     });
     expect(result).toEqual({ access_token: 'jwt-token' });
+  });
+
+  it('should register a new user using UserService', async () => {
+    const createUserDto = {
+      username: 'newuser',
+      email: 'new@example.com',
+      password: 'password123',
+    };
+
+    const createdUser = {
+      _id: 'new-id',
+      username: 'newuser',
+      email: 'new@example.com',
+      role: UserRole.USER,
+    };
+
+    usersService.create.mockResolvedValue(createdUser);
+
+    const result = await service.register(createUserDto);
+
+    expect(usersService.create).toHaveBeenCalledWith(createUserDto);
+    expect(result).toEqual({
+      id: 'new-id',
+      username: 'newuser',
+      email: 'new@example.com',
+      role: UserRole.USER,
+    });
   });
 });
