@@ -10,22 +10,22 @@ import {
 import { UserRole } from '../enum/user.role';
 
 export class CreateUserDto {
-  @IsNotEmpty({ message: 'O username é obrigatório' })
+  @IsNotEmpty({ message: 'Username is required' })
   @IsString()
-  @MinLength(3, { message: 'O username deve ter no mínimo 3 caracteres' })
-  @MaxLength(30, { message: 'O username deve ter no máximo 30 caracteres' })
+  @MinLength(3, { message: 'Username must be at least 3 characters' })
+  @MaxLength(30, { message: 'Username must be at most 30 characters' })
   username: string;
 
-  @IsNotEmpty({ message: 'O email é obrigatório' })
-  @IsEmail({}, { message: 'Email inválido' })
+  @IsNotEmpty({ message: 'Email is required' })
+  @IsEmail({}, { message: 'Invalid email format' })
   email: string;
 
-  @IsNotEmpty({ message: 'A senha é obrigatória' })
+  @IsNotEmpty({ message: 'Password is required' })
   @IsString()
-  @MinLength(8, { message: 'A senha deve ter no mínimo 8 caracteres' })
+  @MinLength(8, { message: 'Password must be at least 8 characters' })
   password: string;
 
   @IsOptional()
-  @IsEnum(UserRole, { message: 'Role deve ser USER ou ADMIN' })
+  @IsEnum(UserRole, { message: 'Role must be USER or ADMIN' })
   role?: UserRole;
 }

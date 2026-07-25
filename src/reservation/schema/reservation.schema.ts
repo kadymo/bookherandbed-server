@@ -14,7 +14,7 @@ export class Reservation {
   roomIds: string[];
   startDate: string;
   endDate: string;
-  @Prop({type: String, enum: Status, default: Status.FREE})
+  @Prop({ type: String, enum: Status, default: Status.FREE })
   status: Status;
   totalCost: number;
   adultCount: string;

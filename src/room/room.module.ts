@@ -5,7 +5,9 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Room, RoomSchema } from './schema/room.schema';
 
 @Module({
-  imports: [MongooseModule.forFeature([{name: Room.name, schema: RoomSchema}])],
+  imports: [
+    MongooseModule.forFeature([{ name: Room.name, schema: RoomSchema }]),
+  ],
   controllers: [RoomController],
   providers: [RoomService],
 })

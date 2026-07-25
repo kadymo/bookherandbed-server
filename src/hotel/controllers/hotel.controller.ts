@@ -6,14 +6,19 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { HotelService } from '../services/hotel.service';
 import { CreateHotelDto } from '../dtos/create-hotel.dto';
 import { UpdateHotelDto } from '../dtos/update-hotel.dto';
 import { HotelResponseDto } from '../dtos/hotel-response.dto';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { UserRole } from '../../user/enum/user.role';
 
 @ApiTags('hotels')
 @Controller('hotels')
@@ -21,6 +26,9 @@ export class HotelController {
   constructor(private readonly hotelService: HotelService) {}
 
   @Post()
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   async create(
     @Body() createHotelDto: CreateHotelDto,
   ): Promise<HotelResponseDto> {
@@ -43,6 +51,9 @@ export class HotelController {
   }
 
   @Patch(':id')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   async update(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Body() updateHotelDto: UpdateHotelDto,
@@ -52,6 +63,9 @@ export class HotelController {
   }
 
   @Delete(':id')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   async remove(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
   ): Promise<HotelResponseDto> {
