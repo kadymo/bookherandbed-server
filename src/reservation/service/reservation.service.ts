@@ -7,8 +7,9 @@ import { Model } from 'mongoose';
 
 @Injectable()
 export class ReservationService {
-  constructor(@InjectModel(Reservation.name) private reservation: Model<Reservation>) {
-  }
+  constructor(
+    @InjectModel(Reservation.name) private reservation: Model<Reservation>,
+  ) {}
   async create(createReservationDto: CreateReservationDto) {
     return await new this.reservation(createReservationDto).save();
   }
@@ -17,12 +18,19 @@ export class ReservationService {
     return await this.reservation.find().exec();
   }
 
+  async findUserHistory(userId: string) {
+    return await this.reservation
+      .find({ userId })
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
   findOne(id: string) {
     return this.reservation.findById(id);
   }
 
   update(id: string, updateReservationDto: UpdateReservationDto) {
-    return this.reservation.findOneAndUpdate({_id: id}, updateReservationDto);
+    return this.reservation.findOneAndUpdate({ _id: id }, updateReservationDto);
   }
 
   remove(id: string) {

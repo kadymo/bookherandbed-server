@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { ReservationService } from '../service/reservation.service';
 import { CreateReservationDto } from '../dto/create-reservation.dto';
 import { UpdateReservationDto } from '../dto/update-reservation.dto';
@@ -17,13 +25,24 @@ export class ReservationController {
     return this.reservationService.findAll();
   }
 
+  @Get('history')
+  findUserHistory() {
+    // TODO: Extrair userId do token JWT quando a autenticação for implementada.
+    // Temporariamente usando um mock userId para desenvolvimento.
+    const userId = 'mock-user-id';
+    return this.reservationService.findUserHistory(userId);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.reservationService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateReservationDto: UpdateReservationDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateReservationDto: UpdateReservationDto,
+  ) {
     return this.reservationService.update(id, updateReservationDto);
   }
 
