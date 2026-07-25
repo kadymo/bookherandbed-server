@@ -1,8 +1,24 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { Types } from 'mongoose';
 import { ReservationService } from '../service/reservation.service';
 import { CreateReservationDto } from '../dto/create-reservation.dto';
 import { UpdateReservationDto } from '../dto/update-reservation.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
 
+@ApiTags('reservations')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller('reservation')
 export class ReservationController {
   constructor(private readonly reservationService: ReservationService) {}
@@ -18,17 +34,20 @@ export class ReservationController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.reservationService.findOne(id);
+  findOne(@Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
+    return this.reservationService.findOne(id.toString());
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateReservationDto: UpdateReservationDto) {
-    return this.reservationService.update(id, updateReservationDto);
+  update(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() updateReservationDto: UpdateReservationDto,
+  ) {
+    return this.reservationService.update(id.toString(), updateReservationDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.reservationService.remove(id);
+  remove(@Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
+    return this.reservationService.remove(id.toString());
   }
 }
