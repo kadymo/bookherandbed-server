@@ -9,16 +9,25 @@ export type reservationDocument = HydratedDocument<Reservation>;
   collection: 'reservation',
 })
 export class Reservation {
+  @Prop()
   userId: string;
+  @Prop()
   hotelId: string;
+  @Prop()
   roomIds: string[];
+  @Prop()
   startDate: string;
+  @Prop()
   endDate: string;
   @Prop({ type: String, enum: Status, default: Status.FREE })
   status: Status;
+  @Prop()
   totalCost: number;
+  @Prop()
   adultCount: string;
+  @Prop()
   childCount: string;
+  @Prop()
   appliedPromotions: string[];
 }
 

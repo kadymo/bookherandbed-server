@@ -43,6 +43,13 @@ export class ReservationService {
     return updatedReservation;
   }
 
+  async findUserHistory(userId: string) {
+    return await this.reservationModel
+      .find({ userId })
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
   async remove(id: string): Promise<reservationDocument> {
     const deletedReservation = await this.reservationModel
       .findByIdAndDelete(id)
