@@ -5,6 +5,8 @@ import { AppModule } from './app.module';
 import helmet from 'helmet';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
+import * as fs from 'fs';
+import * as yaml from 'yaml';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -29,6 +31,11 @@ async function bootstrap() {
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
+
+  fs.writeFileSync('./swagger.json', JSON.stringify(document, null, 2));
+
+  const yamlString = yaml.stringify(document);
+  fs.writeFileSync('./swagger.yaml', yamlString);
 
   await app.listen(process.env.PORT ?? 3000);
 }
