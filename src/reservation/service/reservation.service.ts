@@ -16,6 +16,8 @@ import {
   PromotionDocument,
 } from '../../promotion/schemas/promotion.schema';
 import { Model } from 'mongoose';
+import { Hotel, HotelDocument } from 'src/hotel/schemas/hotel.schema';
+import { HolidayService } from 'src/holiday/services/holiday.service';
 
 @Injectable()
 export class ReservationService {
@@ -24,6 +26,8 @@ export class ReservationService {
     private readonly reservationModel: Model<reservationDocument>,
     @InjectModel(Promotion.name)
     private readonly promotionModel: Model<PromotionDocument>,
+    private holidayService: HolidayService,
+    @InjectModel(Hotel.name) private hotelModel: Model<HotelDocument>,
   ) {}
 
   async create(
