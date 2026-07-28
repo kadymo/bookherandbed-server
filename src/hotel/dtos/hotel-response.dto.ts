@@ -1,7 +1,7 @@
 import { HotelDocument, LocationPoint } from '../schemas/hotel.schema';
 import { PromotionResponseDto } from '../../promotion/dtos/promotion-response.dto';
 import { PromotionDocument } from '../../promotion/schemas/promotion.schema';
-import { HolidayDocument } from 'src/holiday/schemas/holiday.sechema';
+import { HolidayDocument } from 'src/holiday/schemas/holiday.schema';
 
 export class HotelResponseDto {
   readonly id: string;

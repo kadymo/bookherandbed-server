@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Holiday, HolidaySchema } from 'src/holiday/schemas/holiday.sechema';
+import { Holiday, HolidaySchema } from 'src/holiday/schemas/holiday.schema';
 import { HolidayService } from 'src/holiday/services/holiday.service';
 import { HolidayController } from 'src/holiday/controllers/holiday.controller';
 

@@ -1,9 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { ReservationService } from './reservation.service';
 import { Reservation } from '../schema/reservation.schema';
 import { Promotion } from '../../promotion/schemas/promotion.schema';
+import { Hotel } from '../../hotel/schemas/hotel.schema';
+import { HolidayService } from '../../holiday/services/holiday.service';
 
 describe('ReservationService', () => {
   let service: ReservationService;
@@ -24,7 +26,17 @@ describe('ReservationService', () => {
   );
 
   const mockPromotionModel = {
-    findById: jest.fn(),
+    findOne: jest.fn().mockReturnThis(),
+    exec: jest.fn(),
+  };
+
+  const mockHotelModel = {
+    findById: jest.fn().mockReturnThis(),
+    exec: jest.fn().mockResolvedValue({ country: 'Brazil' }),
+  };
+
+  const mockHolidayService = {
+    findForHotel: jest.fn().mockResolvedValue([]),
   };
 
   beforeEach(async () => {
@@ -38,6 +50,14 @@ describe('ReservationService', () => {
         {
           provide: getModelToken(Promotion.name),
           useValue: mockPromotionModel,
+        },
+        {
+          provide: getModelToken(Hotel.name),
+          useValue: mockHotelModel,
+        },
+        {
+          provide: HolidayService,
+          useValue: mockHolidayService,
         },
       ],
     }).compile();
@@ -54,7 +74,7 @@ describe('ReservationService', () => {
   });
 
   describe('create', () => {
-    it('should create a reservation without promotion', async () => {
+    it('should create a reservation without any promotion', async () => {
       const createDto = {
         userId: 'user-1',
         hotelId: 'hotel-1',
@@ -62,7 +82,16 @@ describe('ReservationService', () => {
         startDate: '2026-10-01',
         endDate: '2026-10-05',
         baseCost: 500,
+        adultCount: '2',
+        childrenUnder5Count: 0,
       };
+
+      // Mock para não encontrar feriado
+      mockHolidayService.findForHotel.mockResolvedValue([]);
+      // Mock para nenhuma promoção (findOne retorna null)
+      promotionModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null),
+      });
 
       const result = await service.create(createDto);
       expect(result).toMatchObject({
@@ -74,20 +103,19 @@ describe('ReservationService', () => {
       });
     });
 
-    it('should calculate discount and snapshot when active promotion is provided', async () => {
-      const activePromotion = {
-        _id: 'promo-1',
-        name: 'Summer Sale',
-        type: 'LARGE_FAMILY',
-        discountValue: 10,
-        isActive: true,
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2030-01-01'),
+    it('should apply CHILDREN_UNDER_5 promotion when childrenUnder5Count > 0', async () => {
+      const promo = {
+        _id: 'promo-child',
+        name: 'Crianças menores de 5',
+        type: 'CHILDREN_UNDER_5',
+        discountValue: 2,
       };
+      promotionModel.findOne
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(promo) }) // CHILDREN_UNDER_5
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }) // LARGE_GROUP
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }); // HOLIDAY
 
-      promotionModel.findById.mockReturnValue({
-        exec: jest.fn().mockResolvedValue(activePromotion),
-      });
+      mockHolidayService.findForHotel.mockResolvedValue([]);
 
       const createDto = {
         userId: 'user-1',
@@ -96,71 +124,138 @@ describe('ReservationService', () => {
         startDate: '2026-10-01',
         endDate: '2026-10-05',
         baseCost: 500,
-        promotionId: 'promo-1',
+        adultCount: '2',
+        childrenUnder5Count: 1,
       };
 
       const result = await service.create(createDto);
-      expect(result).toMatchObject({
-        baseCost: 500,
-        discountAmount: 50,
-        totalCost: 450,
-        appliedPromotion: {
-          promotionId: 'promo-1',
-          name: 'Summer Sale',
-          type: 'LARGE_FAMILY',
-          discountValue: 10,
-        },
+      expect(result.discountAmount).toBe(10); // 2% de 500
+      expect(result.totalCost).toBe(490);
+      expect(result.appliedPromotion).toMatchObject({
+        name: 'Crianças menores de 5',
+        discountValue: 2,
       });
     });
 
-    it('should throw BadRequestException if promotion is inactive', async () => {
-      const inactivePromotion = {
-        _id: 'promo-1',
-        name: 'Expired Sale',
-        type: 'LARGE_FAMILY',
+    it('should apply LARGE_GROUP promotion when adultCount >= 8', async () => {
+      const promo = {
+        _id: 'promo-group',
+        name: 'Grupo grande',
+        type: 'LARGE_GROUP',
+        discountValue: 5,
+      };
+      promotionModel.findOne
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }) // CHILDREN
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(promo) }) // LARGE_GROUP
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }); // HOLIDAY
+
+      mockHolidayService.findForHotel.mockResolvedValue([]);
+
+      const createDto = {
+        userId: 'user-1',
+        hotelId: 'hotel-1',
+        roomIds: ['room-1'],
+        startDate: '2026-10-01',
+        endDate: '2026-10-05',
+        baseCost: 1000,
+        adultCount: '8',
+        childrenUnder5Count: 0,
+      };
+
+      const result = await service.create(createDto);
+      expect(result.discountAmount).toBe(50); // 5% de 1000
+      expect(result.totalCost).toBe(950);
+      expect(result.appliedPromotion).toMatchObject({
+        name: 'Grupo grande',
+        discountValue: 5,
+      });
+    });
+
+    it('should apply HOLIDAY promotion when holiday is active', async () => {
+      const promo = {
+        _id: 'promo-holiday',
+        name: 'Feriado',
+        type: 'HOLIDAY',
         discountValue: 10,
-        isActive: false,
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2030-01-01'),
       };
+      promotionModel.findOne
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }) // CHILDREN
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }) // LARGE_GROUP
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(promo) }); // HOLIDAY
 
-      promotionModel.findById.mockReturnValue({
-        exec: jest.fn().mockResolvedValue(inactivePromotion),
-      });
+      mockHolidayService.findForHotel.mockResolvedValue([
+        { _id: 'holiday-1', name: 'Natal' },
+      ]);
 
       const createDto = {
         userId: 'user-1',
         hotelId: 'hotel-1',
         roomIds: ['room-1'],
-        startDate: '2026-10-01',
-        endDate: '2026-10-05',
-        baseCost: 500,
-        promotionId: 'promo-1',
+        startDate: '2026-12-25',
+        endDate: '2026-12-26',
+        baseCost: 200,
+        adultCount: '2',
+        childrenUnder5Count: 0,
       };
 
-      await expect(service.create(createDto)).rejects.toThrow(
-        BadRequestException,
-      );
+      const result = await service.create(createDto);
+      expect(result.discountAmount).toBe(20); // 10% de 200
+      expect(result.totalCost).toBe(180);
+      expect(result.appliedPromotion).toMatchObject({
+        name: 'Feriado',
+        discountValue: 10,
+      });
     });
 
-    it('should throw NotFoundException if promotion does not exist', async () => {
-      promotionModel.findById.mockReturnValue({
-        exec: jest.fn().mockResolvedValue(null),
-      });
+    it('should choose the highest discount when multiple promotions apply', async () => {
+      const promoChild = {
+        _id: 'p1',
+        name: 'Crianças',
+        type: 'CHILDREN_UNDER_5',
+        discountValue: 2,
+      };
+      const promoGroup = {
+        _id: 'p2',
+        name: 'Grupo',
+        type: 'LARGE_GROUP',
+        discountValue: 5,
+      };
+      const promoHoliday = {
+        _id: 'p3',
+        name: 'Feriado',
+        type: 'HOLIDAY',
+        discountValue: 10,
+      };
+
+      promotionModel.findOne
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(promoChild) })
+        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(promoGroup) })
+        .mockReturnValueOnce({
+          exec: jest.fn().mockResolvedValue(promoHoliday),
+        });
+
+      mockHolidayService.findForHotel.mockResolvedValue([
+        { _id: 'h1', name: 'Feriado' },
+      ]);
 
       const createDto = {
         userId: 'user-1',
         hotelId: 'hotel-1',
         roomIds: ['room-1'],
-        startDate: '2026-10-01',
-        endDate: '2026-10-05',
-        baseCost: 500,
-        promotionId: 'missing-promo',
+        startDate: '2026-12-25',
+        endDate: '2026-12-26',
+        baseCost: 1000,
+        adultCount: '10',
+        childrenUnder5Count: 2,
       };
 
-      await expect(service.create(createDto)).rejects.toThrow(
-        NotFoundException,
-      );
+      const result = await service.create(createDto);
+      // Deve escolher HOLIDAY com 10% de desconto
+      expect(result.appliedPromotion).toBeDefined();
+      expect(result.discountAmount).toBe(100);
+      expect(result.totalCost).toBe(900);
+      expect(result.appliedPromotion!.type).toBe('HOLIDAY');
+      expect(result.appliedPromotion!.discountValue).toBe(10);
     });
   });
 
