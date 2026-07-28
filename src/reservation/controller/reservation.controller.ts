@@ -15,6 +15,7 @@ import { CreateReservationDto } from '../dto/create-reservation.dto';
 import { UpdateReservationDto } from '../dto/update-reservation.dto';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
+import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 
 @ApiTags('reservations')
 @ApiBearerAuth()
@@ -31,6 +32,11 @@ export class ReservationController {
   @Get()
   findAll() {
     return this.reservationService.findAll();
+  }
+
+  @Get('history')
+  findUserHistory(@CurrentUser() user: { userId: string }) {
+    return this.reservationService.findUserHistory(user.userId);
   }
 
   @Get(':id')
