@@ -1,6 +1,7 @@
 import { HotelDocument, LocationPoint } from '../schemas/hotel.schema';
 import { PromotionResponseDto } from '../../promotion/dtos/promotion-response.dto';
 import { PromotionDocument } from '../../promotion/schemas/promotion.schema';
+import { HolidayDocument } from 'src/holiday/schemas/holiday.sechema';
 
 export class HotelResponseDto {
   readonly id: string;
@@ -12,8 +13,14 @@ export class HotelResponseDto {
   readonly country: string;
   readonly location: LocationPoint;
   readonly activePromotions: PromotionResponseDto[];
+  readonly activeHolidays: {
+    id: string;
+    name: string;
+    startDate: Date;
+    endDate: Date;
+  }[];
 
-  constructor(entity: HotelDocument) {
+  constructor(entity: HotelDocument, holidays: HolidayDocument[] = []) {
     this.id = entity._id.toString();
     this.name = entity.name;
     this.description = entity.description;
@@ -36,5 +43,14 @@ export class HotelResponseDto {
         return promo.isActive && now >= start && now <= end;
       })
       .map((promo) => new PromotionResponseDto(promo));
+
+    this.activeHolidays = holidays
+      .filter((h) => now >= h.startDate && now <= h.endDate)
+      .map((h) => ({
+        id: h._id.toString(),
+        name: h.name,
+        startDate: h.startDate,
+        endDate: h.endDate,
+      }));
   }
 }
