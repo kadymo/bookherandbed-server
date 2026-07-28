@@ -16,11 +16,14 @@ export class HotelService {
   }
 
   async findAll(): Promise<HotelDocument[]> {
-    return this.hotelModel.find().exec();
+    return this.hotelModel.find().populate('promotions').exec();
   }
 
   async findOne(id: string): Promise<HotelDocument> {
-    const hotel = await this.hotelModel.findById(id).exec();
+    const hotel = await this.hotelModel
+      .findById(id)
+      .populate('promotions')
+      .exec();
     if (!hotel) {
       throw new NotFoundException(`Hotel with ID ${id} not found`);
     }

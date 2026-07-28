@@ -1,8 +1,20 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { CreateReservationDto } from '../dto/create-reservation.dto';
 import { UpdateReservationDto } from '../dto/update-reservation.dto';
 import { InjectModel } from '@nestjs/mongoose';
-import { Reservation, reservationDocument } from '../schema/reservation.schema';
+import {
+  Reservation,
+  reservationDocument,
+  AppliedPromotionSnapshot,
+} from '../schema/reservation.schema';
+import {
+  Promotion,
+  PromotionDocument,
+} from '../../promotion/schemas/promotion.schema';
 import { Model } from 'mongoose';
 
 @Injectable()
@@ -10,12 +22,62 @@ export class ReservationService {
   constructor(
     @InjectModel(Reservation.name)
     private readonly reservationModel: Model<reservationDocument>,
+    @InjectModel(Promotion.name)
+    private readonly promotionModel: Model<PromotionDocument>,
   ) {}
 
   async create(
     createReservationDto: CreateReservationDto,
   ): Promise<reservationDocument> {
-    return await new this.reservationModel(createReservationDto).save();
+    const { promotionId, baseCost, ...rest } = createReservationDto;
+
+    let discountAmount = 0;
+    let appliedPromotion: AppliedPromotionSnapshot | null = null;
+
+    if (promotionId) {
+      const promotion = await this.promotionModel.findById(promotionId).exec();
+      if (!promotion) {
+        throw new NotFoundException(
+          `Promotion with ID ${promotionId} not found`,
+        );
+      }
+
+      const now = new Date();
+      const startDate = new Date(promotion.startDate);
+      const endDate = new Date(promotion.endDate);
+
+      if (!promotion.isActive || now < startDate || now > endDate) {
+        throw new BadRequestException(
+          `Promotion with ID ${promotionId} is not active`,
+        );
+      }
+
+      discountAmount = Number(
+        ((baseCost * promotion.discountValue) / 100).toFixed(2),
+      );
+
+      appliedPromotion = {
+        promotionId: promotion._id.toString(),
+        name: promotion.name,
+        type: promotion.type,
+        discountValue: promotion.discountValue,
+      };
+    }
+
+    const totalCost = Math.max(
+      0,
+      Number((baseCost - discountAmount).toFixed(2)),
+    );
+
+    const createdReservation = new this.reservationModel({
+      ...rest,
+      baseCost,
+      discountAmount,
+      totalCost,
+      appliedPromotion,
+    });
+
+    return await createdReservation.save();
   }
 
   async findAll(): Promise<reservationDocument[]> {

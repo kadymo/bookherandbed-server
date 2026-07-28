@@ -1,4 +1,11 @@
-import { IsString, IsNotEmpty, ValidateNested } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  ValidateNested,
+  IsOptional,
+  IsArray,
+  IsMongoId,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { LocationPointDto } from './location.dto';
 
@@ -31,4 +38,9 @@ export class CreateHotelDto {
   @ValidateNested()
   @Type(() => LocationPointDto)
   readonly location: LocationPointDto;
+
+  @IsOptional()
+  @IsArray()
+  @IsMongoId({ each: true })
+  readonly promotions?: string[];
 }
