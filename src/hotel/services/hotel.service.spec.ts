@@ -72,7 +72,9 @@ describe('HotelService', () => {
         { _id: '2', name: 'Hotel 2' },
       ];
       model.find.mockReturnValue({
-        exec: jest.fn().mockResolvedValue(mockHotels),
+        populate: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(mockHotels),
+        }),
       });
 
       const result = await service.findAll();
@@ -85,7 +87,9 @@ describe('HotelService', () => {
     it('should return a hotel if found', async () => {
       const mockHotel = { _id: 'id', name: 'Hotel Test' };
       model.findById.mockReturnValue({
-        exec: jest.fn().mockResolvedValue(mockHotel),
+        populate: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(mockHotel),
+        }),
       });
 
       const result = await service.findOne('id');
@@ -95,7 +99,9 @@ describe('HotelService', () => {
 
     it('should throw NotFoundException if hotel is not found', async () => {
       model.findById.mockReturnValue({
-        exec: jest.fn().mockResolvedValue(null),
+        populate: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(null),
+        }),
       });
 
       await expect(service.findOne('id')).rejects.toThrow(NotFoundException);

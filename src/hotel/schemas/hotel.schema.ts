@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 
 export type HotelDocument = HydratedDocument<Hotel>;
 
@@ -37,6 +37,9 @@ export class Hotel {
 
   @Prop({ type: SchemaFactory.createForClass(LocationPoint), required: false })
   location: LocationPoint;
+
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Promotion' }], default: [] })
+  promotions: Types.ObjectId[];
 }
 
 export const HotelSchema = SchemaFactory.createForClass(Hotel);
