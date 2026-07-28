@@ -124,6 +124,23 @@ export class ReservationService {
   }
 
   async cancelReservation(reservationId: string, userId: string) {
+    const reservation = await this.findReservationByIdAndUser(
+      reservationId,
+      userId,
+    );
+
+    this.validateReservationNotCancelled(reservation);
+    this.validateCancellationDeadline(reservation);
+
+    reservation.status = Status.CANCELLED;
+
+    return reservation.save();
+  }
+
+  private async findReservationByIdAndUser(
+    reservationId: string,
+    userId: string,
+  ): Promise<reservationDocument> {
     const reservation = await this.reservationModel.findOne({
       _id: reservationId,
       userId,
@@ -131,11 +148,34 @@ export class ReservationService {
 
     if (!reservation) {
       throw new NotFoundException(
-        "Reservation not found or doesn't belong to you",
+        "Reservation not found or doesn't belong to you.",
       );
     }
 
-    reservation.status = Status.CANCELLED;
-    await reservation.save();
+    return reservation;
+  }
+
+  private validateReservationNotCancelled(
+    reservation: reservationDocument,
+  ): void {
+    if (reservation.status === Status.CANCELLED) {
+      throw new BadRequestException(
+        'This reservation has already been cancelled.',
+      );
+    }
+  }
+
+  private validateCancellationDeadline(reservation: reservationDocument): void {
+    const now = new Date();
+    const startDate = new Date(reservation.startDate);
+
+    const diffInDays =
+      (startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+
+    if (diffInDays <= 3) {
+      throw new BadRequestException(
+        'The cancellation period has expired. Reservations can only be cancelled more than 3 days before the start date.',
+      );
+    }
   }
 }

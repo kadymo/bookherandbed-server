@@ -1591,11 +1591,11 @@
             "type": "string"
           },
           "status": {
-            "type": "number",
+            "type": "string",
             "enum": [
-              0,
-              1,
-              2
+              "FREE",
+              "BUSY",
+              "CANCELLED"
             ]
           },
           "baseCost": {
