@@ -12,5 +12,6 @@ import { Promotion, PromotionSchema } from './schemas/promotion.schema';
   ],
   controllers: [PromotionController],
   providers: [PromotionService],
+  exports: [MongooseModule, PromotionService],
 })
 export class PromotionModule {}
