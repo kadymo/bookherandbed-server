@@ -6,6 +6,7 @@ import { Reservation } from '../schema/reservation.schema';
 import { Promotion } from '../../promotion/schemas/promotion.schema';
 import { Hotel } from '../../hotel/schemas/hotel.schema';
 import { HolidayService } from '../../holiday/services/holiday.service';
+import { PromotionType } from '../../promotion/enum/promotion-type.enum';
 
 describe('ReservationService', () => {
   let service: ReservationService;
@@ -144,10 +145,17 @@ describe('ReservationService', () => {
         type: 'LARGE_GROUP',
         discountValue: 5,
       };
-      promotionModel.findOne
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }) // CHILDREN
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(promo) }) // LARGE_GROUP
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }); // HOLIDAY
+      promotionModel.findOne.mockReset();
+      promotionModel.findOne.mockImplementation(({ type }) => {
+        if (type === PromotionType.CHILDREN_UNDER_5) {
+          return { exec: jest.fn().mockResolvedValue(null) };
+        } else if (type === PromotionType.LARGE_GROUP) {
+          return { exec: jest.fn().mockResolvedValue(promo) };
+        } else if (type === PromotionType.HOLIDAY) {
+          return { exec: jest.fn().mockResolvedValue(null) };
+        }
+        return { exec: jest.fn().mockResolvedValue(null) };
+      });
 
       mockHolidayService.findForHotel.mockResolvedValue([]);
 
@@ -178,14 +186,19 @@ describe('ReservationService', () => {
         type: 'HOLIDAY',
         discountValue: 10,
       };
-      promotionModel.findOne
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }) // CHILDREN
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }) // LARGE_GROUP
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(promo) }); // HOLIDAY
+      promotionModel.findOne.mockReset();
+      promotionModel.findOne.mockImplementation(({ type }) => {
+        if (type === PromotionType.CHILDREN_UNDER_5) {
+          return { exec: jest.fn().mockResolvedValue(null) };
+        } else if (type === PromotionType.LARGE_GROUP) {
+          return { exec: jest.fn().mockResolvedValue(null) };
+        } else if (type === PromotionType.HOLIDAY) {
+          return { exec: jest.fn().mockResolvedValue(promo) };
+        }
+        return { exec: jest.fn().mockResolvedValue(null) };
+      });
 
-      mockHolidayService.findForHotel.mockResolvedValue([
-        { _id: 'holiday-1', name: 'Natal' },
-      ]);
+      mockHolidayService.findForHotel.mockResolvedValue([{ _id: 'holiday-1', name: 'Natal' }]);
 
       const createDto = {
         userId: 'user-1',
@@ -227,16 +240,18 @@ describe('ReservationService', () => {
         discountValue: 10,
       };
 
-      promotionModel.findOne
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(promoChild) })
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(promoGroup) })
-        .mockReturnValueOnce({
-          exec: jest.fn().mockResolvedValue(promoHoliday),
-        });
+      promotionModel.findOne.mockImplementation(({ type }) => {
+        if (type === PromotionType.CHILDREN_UNDER_5) {
+          return { exec: jest.fn().mockResolvedValue(promoChild) };
+        } else if (type === PromotionType.LARGE_GROUP) {
+          return { exec: jest.fn().mockResolvedValue(promoGroup) };
+        } else if (type === PromotionType.HOLIDAY) {
+          return { exec: jest.fn().mockResolvedValue(promoHoliday) };
+        }
+        return { exec: jest.fn().mockResolvedValue(null) };
+      });
 
-      mockHolidayService.findForHotel.mockResolvedValue([
-        { _id: 'h1', name: 'Feriado' },
-      ]);
+      mockHolidayService.findForHotel.mockResolvedValue([{ _id: 'h1', name: 'Feriado' }]);
 
       const createDto = {
         userId: 'user-1',
