@@ -210,99 +210,6 @@ paths:
       security:
         - bearer: []
       tags: *a4
-  /users:
-    post:
-      operationId: UserController_create
-      parameters: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateUserDto"
-      responses:
-        "201":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserResponseDto"
-      security: &a5
-        - bearer: []
-      tags: &a6
-        - users
-    get:
-      operationId: UserController_findAll
-      parameters: []
-      responses:
-        "200":
-          description: ""
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/UserResponseDto"
-      security: *a5
-      tags: *a6
-  /users/{id}:
-    get:
-      operationId: UserController_findOne
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            $ref: "#/components/schemas/ObjectId"
-      responses:
-        "200":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserResponseDto"
-      security: *a5
-      tags: *a6
-    patch:
-      operationId: UserController_update
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            $ref: "#/components/schemas/ObjectId"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateUserDto"
-      responses:
-        "200":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserResponseDto"
-      security: *a5
-      tags: *a6
-    delete:
-      operationId: UserController_remove
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            $ref: "#/components/schemas/ObjectId"
-      responses:
-        "200":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserResponseDto"
-      security: *a5
-      tags: *a6
   /promotions:
     post:
       operationId: PromotionController_create
@@ -322,7 +229,7 @@ paths:
                 $ref: "#/components/schemas/PromotionResponseDto"
       security:
         - bearer: []
-      tags: &a7
+      tags: &a5
         - promotions
     get:
       operationId: PromotionController_findAll
@@ -336,7 +243,7 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/PromotionResponseDto"
-      tags: *a7
+      tags: *a5
   /promotions/{id}:
     get:
       operationId: PromotionController_findOne
@@ -353,7 +260,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PromotionResponseDto"
-      tags: *a7
+      tags: *a5
     patch:
       operationId: PromotionController_update
       parameters:
@@ -377,7 +284,7 @@ paths:
                 $ref: "#/components/schemas/PromotionResponseDto"
       security:
         - bearer: []
-      tags: *a7
+      tags: *a5
     delete:
       operationId: PromotionController_remove
       parameters:
@@ -395,6 +302,99 @@ paths:
                 $ref: "#/components/schemas/PromotionResponseDto"
       security:
         - bearer: []
+      tags: *a5
+  /users:
+    post:
+      operationId: UserController_create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+      security: &a6
+        - bearer: []
+      tags: &a7
+        - users
+    get:
+      operationId: UserController_findAll
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserResponseDto"
+      security: *a6
+      tags: *a7
+  /users/{id}:
+    get:
+      operationId: UserController_findOne
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+      security: *a6
+      tags: *a7
+    patch:
+      operationId: UserController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+      security: *a6
+      tags: *a7
+    delete:
+      operationId: UserController_remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+      security: *a6
       tags: *a7
   /room:
     post:
@@ -597,6 +597,20 @@ paths:
                 type: object
       security: *a9
       tags: *a10
+  /reservation/cancel/{id}:
+    patch:
+      operationId: ReservationController_cancel
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a9
+      tags: *a10
   /auth/register:
     post:
       operationId: AuthController_register
@@ -680,6 +694,10 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/LocationPointDto"
+        promotions:
+          type: array
+          items:
+            type: string
       required:
         - name
         - description
@@ -691,6 +709,42 @@ components:
     LocationPoint:
       type: object
       properties: {}
+    PromotionResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+        discountValue:
+          type: number
+        isActive:
+          type: boolean
+        startDate:
+          format: date-time
+          type: string
+        endDate:
+          format: date-time
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - name
+        - description
+        - type
+        - discountValue
+        - isActive
+        - startDate
+        - endDate
     HotelResponseDto:
       type: object
       properties:
@@ -710,6 +764,10 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/LocationPoint"
+        activePromotions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PromotionResponseDto"
       required:
         - id
         - name
@@ -719,6 +777,7 @@ components:
         - state
         - country
         - location
+        - activePromotions
     ObjectId:
       type: object
       properties: {}
@@ -739,6 +798,59 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/LocationPointDto"
+        promotions:
+          type: array
+          items:
+            type: string
+    CreatePromotionDto:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum:
+            - MINIMUM_AGE
+            - LARGE_FAMILY
+        discountValue:
+          type: number
+          minimum: 0
+        isActive:
+          type: boolean
+        startDate:
+          type: string
+        endDate:
+          type: string
+      required:
+        - name
+        - description
+        - type
+        - discountValue
+        - startDate
+        - endDate
+    UpdatePromotionDto:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          enum:
+            - MINIMUM_AGE
+            - LARGE_FAMILY
+          type: string
+        discountValue:
+          type: number
+          minimum: 0
+        isActive:
+          type: boolean
+        startDate:
+          type: string
+        endDate:
+          type: string
     CreateUserDto:
       type: object
       properties:
@@ -800,91 +912,6 @@ components:
             - admin
             - user
           type: string
-    CreatePromotionDto:
-      type: object
-      properties:
-        name:
-          type: string
-        description:
-          type: string
-        type:
-          type: string
-          enum:
-            - MINIMUM_AGE
-            - LARGE_FAMILY
-        discountValue:
-          type: number
-          minimum: 0
-        isActive:
-          type: boolean
-        startDate:
-          type: string
-        endDate:
-          type: string
-      required:
-        - name
-        - description
-        - type
-        - discountValue
-        - startDate
-        - endDate
-    PromotionResponseDto:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        description:
-          type: string
-        type:
-          type: string
-        discountValue:
-          type: number
-        isActive:
-          type: boolean
-        startDate:
-          format: date-time
-          type: string
-        endDate:
-          format: date-time
-          type: string
-        createdAt:
-          format: date-time
-          type: string
-        updatedAt:
-          format: date-time
-          type: string
-      required:
-        - id
-        - name
-        - description
-        - type
-        - discountValue
-        - isActive
-        - startDate
-        - endDate
-    UpdatePromotionDto:
-      type: object
-      properties:
-        name:
-          type: string
-        description:
-          type: string
-        type:
-          enum:
-            - MINIMUM_AGE
-            - LARGE_FAMILY
-          type: string
-        discountValue:
-          type: number
-          minimum: 0
-        isActive:
-          type: boolean
-        startDate:
-          type: string
-        endDate:
-          type: string
     CreateRoomDto:
       type: object
       properties:
@@ -939,27 +966,23 @@ components:
           enum:
             - 0
             - 1
-        totalCost:
+            - 2
+        baseCost:
           type: number
+          minimum: 0
         adultCount:
           type: string
         childCount:
           type: string
-        appliedPromotions:
-          type: array
-          items:
-            type: string
+        promotionId:
+          type: string
       required:
         - userId
         - hotelId
         - roomIds
         - startDate
         - endDate
-        - status
-        - totalCost
-        - adultCount
-        - childCount
-        - appliedPromotions
+        - baseCost
     UpdateReservationDto:
       type: object
       properties: {}

@@ -1,21 +1,22 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
 import { CreateReservationDto } from '../dto/create-reservation.dto';
 import { UpdateReservationDto } from '../dto/update-reservation.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import {
+  AppliedPromotionSnapshot,
   Reservation,
   reservationDocument,
-  AppliedPromotionSnapshot,
 } from '../schema/reservation.schema';
 import {
   Promotion,
   PromotionDocument,
 } from '../../promotion/schemas/promotion.schema';
 import { Model } from 'mongoose';
+import { Status } from '../enum/status.enum';
 
 @Injectable()
 export class ReservationService {
@@ -120,5 +121,21 @@ export class ReservationService {
       throw new NotFoundException(`Reservation with ID ${id} not found`);
     }
     return deletedReservation;
+  }
+
+  async cancelReservation(reservationId: string, userId: string) {
+    const reservation = await this.reservationModel.findOne({
+      _id: reservationId,
+      userId,
+    });
+
+    if (!reservation) {
+      throw new NotFoundException(
+        "Reservation not found or doesn't belong to you",
+      );
+    }
+
+    reservation.status = Status.CANCELLED;
+    await reservation.save();
   }
 }

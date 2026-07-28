@@ -1,14 +1,14 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { ReservationService } from '../service/reservation.service';
 import { CreateReservationDto } from '../dto/create-reservation.dto';
@@ -55,5 +55,13 @@ export class ReservationController {
   @Delete(':id')
   remove(@Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.reservationService.remove(id.toString());
+  }
+
+  @Patch('/cancel/:id')
+  async cancel(
+    @Param('id') reservationId: string,
+    @CurrentUser() user: { userId: string },
+  ) {
+    await this.reservationService.cancelReservation(reservationId, user.userId);
   }
 }
