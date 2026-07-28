@@ -50,7 +50,7 @@ describe('PromotionService', () => {
       const createDto = {
         name: 'Desconto Familiar',
         description: 'Desconto para famílias numerosas',
-        type: PromotionType.LARGE_FAMILY,
+        type: PromotionType.LARGE_GROUP,
         discountValue: 15,
         isActive: true,
         startDate: '2026-07-01T00:00:00.000Z',
