@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { HolidayController } from './holiday.controller';
-import { HolidayService } from './holiday.service';
+import { HolidayController } from './controllers/holiday.controller';
+import { HolidayService } from './services/holiday.service';
 
 @Module({
   controllers: [HolidayController],
-  providers: [HolidayService]
+  providers: [HolidayService],
 })
 export class HolidayModule {}

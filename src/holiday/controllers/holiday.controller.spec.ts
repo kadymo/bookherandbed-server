@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { HolidayController } from './holiday.controller';
+import { HolidayController } from './controllers/holiday.controller';
 
 describe('HolidayController', () => {
   let controller: HolidayController;
