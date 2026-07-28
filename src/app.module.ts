@@ -14,6 +14,7 @@ import { AppService } from './app.service';
 import { RoomModule } from './room/room.module';
 import { ReservationModule } from './reservation/reservation.module';
 import { AuthModule } from './auth/auth.module';
+import { HolidayModule } from './holiday/holiday.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { AuthModule } from './auth/auth.module';
     RoomModule,
     ReservationModule,
     AuthModule,
+    HolidayModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
