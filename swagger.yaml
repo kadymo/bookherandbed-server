@@ -303,6 +303,27 @@ paths:
       security:
         - bearer: []
       tags: *a5
+  /holidays:
+    post:
+      operationId: HolidayController_create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHolidayDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      security:
+        - bearer: []
+      tags:
+        - holidays
   /users:
     post:
       operationId: UserController_create
@@ -597,20 +618,6 @@ paths:
                 type: object
       security: *a9
       tags: *a10
-  /reservation/cancel/{id}:
-    patch:
-      operationId: ReservationController_cancel
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            type: string
-      responses:
-        "200":
-          description: ""
-      security: *a9
-      tags: *a10
   /auth/register:
     post:
       operationId: AuthController_register
@@ -768,6 +775,26 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PromotionResponseDto"
+        activeHolidays:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              startDate:
+                format: date-time
+                type: string
+              endDate:
+                format: date-time
+                type: string
+            required:
+              - id
+              - name
+              - startDate
+              - endDate
       required:
         - id
         - name
@@ -778,6 +805,7 @@ components:
         - country
         - location
         - activePromotions
+        - activeHolidays
     ObjectId:
       type: object
       properties: {}
@@ -812,8 +840,9 @@ components:
         type:
           type: string
           enum:
-            - MINIMUM_AGE
-            - LARGE_FAMILY
+            - CHILDREN_UNDER_5
+            - LARGE_GROUP
+            - HOLIDAY
         discountValue:
           type: number
           minimum: 0
@@ -839,8 +868,9 @@ components:
           type: string
         type:
           enum:
-            - MINIMUM_AGE
-            - LARGE_FAMILY
+            - CHILDREN_UNDER_5
+            - LARGE_GROUP
+            - HOLIDAY
           type: string
         discountValue:
           type: number
@@ -851,6 +881,24 @@ components:
           type: string
         endDate:
           type: string
+    CreateHolidayDto:
+      type: object
+      properties:
+        name:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        isGlobal:
+          type: boolean
+        country:
+          type: string
+      required:
+        - name
+        - startDate
+        - endDate
+        - isGlobal
     CreateUserDto:
       type: object
       properties:
@@ -931,14 +979,16 @@ components:
             - ONE_SUITE_BED_ONE_SIMPLE_BED
         adultCapacity:
           type: number
+          minimum: 0
         childcapacity:
           type: number
+          minimum: 0
         pricePerNight:
           type: number
+          minimum: 0
       required:
         - hotelId
         - name
-        - description
         - type
         - adultCapacity
         - childcapacity
@@ -962,11 +1012,10 @@ components:
         endDate:
           type: string
         status:
-          type: string
+          type: number
           enum:
-            - FREE
-            - BUSY
-            - CANCELLED
+            - 0
+            - 1
         baseCost:
           type: number
           minimum: 0
@@ -974,6 +1023,8 @@ components:
           type: string
         childCount:
           type: string
+        childrenUnder5Count:
+          type: number
         promotionId:
           type: string
       required:

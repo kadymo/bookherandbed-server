@@ -3,9 +3,11 @@ import { getModelToken } from '@nestjs/mongoose';
 import { NotFoundException } from '@nestjs/common';
 import { HotelService } from './hotel.service';
 import { Hotel } from '../schemas/hotel.schema';
+import { HolidayService } from '../../holiday/services/holiday.service';
 
 describe('HotelService', () => {
   let service: HotelService;
+  let holidayService: jest.Mocked<HolidayService>;
   let model: Record<string, jest.Mock> & jest.Mock;
 
   const mockHotelModel = Object.assign(
@@ -21,6 +23,10 @@ describe('HotelService', () => {
     },
   );
 
+  const mockHolidayService = {
+    findForHotel: jest.fn().mockResolvedValue([]),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -29,6 +35,10 @@ describe('HotelService', () => {
           provide: getModelToken(Hotel.name),
           useValue: mockHotelModel,
         },
+        {
+          provide: HolidayService,
+          useValue: mockHolidayService,
+        },
       ],
     }).compile();
 
@@ -36,12 +46,16 @@ describe('HotelService', () => {
     model = module.get<Record<string, jest.Mock> & jest.Mock>(
       getModelToken(Hotel.name),
     );
+    holidayService = module.get(HolidayService);
 
     jest.clearAllMocks();
   });
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+  it('should be defined', () => {
+    expect(holidayService).toBeDefined();
   });
 
   describe('create', () => {

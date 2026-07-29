@@ -15,7 +15,10 @@ import {
   Promotion,
   PromotionDocument,
 } from '../../promotion/schemas/promotion.schema';
+import { PromotionType } from '../../promotion/enum/promotion-type.enum';
 import { Model } from 'mongoose';
+import { Hotel, HotelDocument } from 'src/hotel/schemas/hotel.schema';
+import { HolidayService } from 'src/holiday/services/holiday.service';
 import { Status } from '../enum/status.enum';
 
 @Injectable()
@@ -25,43 +28,87 @@ export class ReservationService {
     private readonly reservationModel: Model<reservationDocument>,
     @InjectModel(Promotion.name)
     private readonly promotionModel: Model<PromotionDocument>,
+    private holidayService: HolidayService,
+    @InjectModel(Hotel.name) private hotelModel: Model<HotelDocument>,
   ) {}
 
   async create(
     createReservationDto: CreateReservationDto,
   ): Promise<reservationDocument> {
-    const { promotionId, baseCost, ...rest } = createReservationDto;
+    const {
+      userId,
+      hotelId,
+      roomIds,
+      startDate,
+      endDate,
+      baseCost,
+      adultCount,
+      childrenUnder5Count,
+      ...rest
+    } = createReservationDto;
+
+    // Busca hotel
+    const hotel = await this.hotelModel.findById(hotelId).exec();
+    if (!hotel) throw new NotFoundException(`Hotel ${hotelId} not found`);
+
+    //  Verifica feriados
+    const holidays = await this.holidayService.findForHotel(
+      hotel.country,
+      new Date(startDate),
+      new Date(endDate),
+    );
+    const hasHoliday = holidays.length > 0;
+
+    const adultCountNum = Number(adultCount) || 0;
+    const childrenUnder5Num = Number(childrenUnder5Count) || 0;
+
+    // Determina promoções aplicáveis
+    const applicablePromotions: PromotionDocument[] = [];
+
+    // Children under 5
+    if (childrenUnder5Num > 0) {
+      const promo = await this.promotionModel
+        .findOne({ type: PromotionType.CHILDREN_UNDER_5 })
+        .exec();
+      if (promo) applicablePromotions.push(promo);
+    }
+
+    // Large group (adultCount >= 8)
+    if (adultCountNum >= 8) {
+      const promo = await this.promotionModel
+        .findOne({ type: PromotionType.LARGE_GROUP })
+        .exec();
+      if (promo) applicablePromotions.push(promo);
+    }
+
+    // Holiday
+    if (hasHoliday) {
+      const promo = await this.promotionModel
+        .findOne({ type: PromotionType.HOLIDAY })
+        .exec();
+      if (promo) applicablePromotions.push(promo);
+    }
+
+    //  Escolher o maior desconto
+    let bestPromotion: PromotionDocument | null = null;
+    if (applicablePromotions.length > 0) {
+      bestPromotion = applicablePromotions.reduce((a, b) =>
+        a.discountValue > b.discountValue ? a : b,
+      );
+    }
 
     let discountAmount = 0;
     let appliedPromotion: AppliedPromotionSnapshot | null = null;
 
-    if (promotionId) {
-      const promotion = await this.promotionModel.findById(promotionId).exec();
-      if (!promotion) {
-        throw new NotFoundException(
-          `Promotion with ID ${promotionId} not found`,
-        );
-      }
-
-      const now = new Date();
-      const startDate = new Date(promotion.startDate);
-      const endDate = new Date(promotion.endDate);
-
-      if (!promotion.isActive || now < startDate || now > endDate) {
-        throw new BadRequestException(
-          `Promotion with ID ${promotionId} is not active`,
-        );
-      }
-
+    if (bestPromotion) {
       discountAmount = Number(
-        ((baseCost * promotion.discountValue) / 100).toFixed(2),
+        ((baseCost * bestPromotion.discountValue) / 100).toFixed(2),
       );
-
       appliedPromotion = {
-        promotionId: promotion._id.toString(),
-        name: promotion.name,
-        type: promotion.type,
-        discountValue: promotion.discountValue,
+        promotionId: bestPromotion._id.toString(),
+        name: bestPromotion.name,
+        type: bestPromotion.type,
+        discountValue: bestPromotion.discountValue,
       };
     }
 
@@ -71,11 +118,17 @@ export class ReservationService {
     );
 
     const createdReservation = new this.reservationModel({
-      ...rest,
+      userId,
+      hotelId,
+      roomIds,
+      startDate,
+      endDate,
       baseCost,
       discountAmount,
       totalCost,
       appliedPromotion,
+      adultCount,
+      ...rest,
     });
 
     return await createdReservation.save();

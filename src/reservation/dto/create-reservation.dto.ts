@@ -50,6 +50,10 @@ export class CreateReservationDto {
   childCount?: string;
 
   @IsOptional()
+  @IsNumber()
+  childrenUnder5Count?: number;
+
+  @IsOptional()
   @IsMongoId()
   promotionId?: string;
 }

@@ -518,6 +518,42 @@
         ]
       }
     },
+    "/holidays": {
+      "post": {
+        "operationId": "HolidayController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHolidayDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "holidays"
+        ]
+      }
+    },
     "/users": {
       "post": {
         "operationId": "UserController_create",
@@ -1059,34 +1095,6 @@
         ]
       }
     },
-    "/reservation/cancel/{id}": {
-      "patch": {
-        "operationId": "ReservationController_cancel",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "reservations"
-        ]
-      }
-    },
     "/auth/register": {
       "post": {
         "operationId": "AuthController_register",
@@ -1318,6 +1326,34 @@
             "items": {
               "$ref": "#/components/schemas/PromotionResponseDto"
             }
+          },
+          "activeHolidays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "startDate": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "endDate": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "startDate",
+                "endDate"
+              ]
+            }
           }
         },
         "required": [
@@ -1329,7 +1365,8 @@
           "state",
           "country",
           "location",
-          "activePromotions"
+          "activePromotions",
+          "activeHolidays"
         ]
       },
       "ObjectId": {
@@ -1380,8 +1417,9 @@
           "type": {
             "type": "string",
             "enum": [
-              "MINIMUM_AGE",
-              "LARGE_FAMILY"
+              "CHILDREN_UNDER_5",
+              "LARGE_GROUP",
+              "HOLIDAY"
             ]
           },
           "discountValue": {
@@ -1418,8 +1456,9 @@
           },
           "type": {
             "enum": [
-              "MINIMUM_AGE",
-              "LARGE_FAMILY"
+              "CHILDREN_UNDER_5",
+              "LARGE_GROUP",
+              "HOLIDAY"
             ],
             "type": "string"
           },
@@ -1437,6 +1476,32 @@
             "type": "string"
           }
         }
+      },
+      "CreateHolidayDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "isGlobal": {
+            "type": "boolean"
+          },
+          "country": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "startDate",
+          "endDate",
+          "isGlobal"
+        ]
       },
       "CreateUserDto": {
         "type": "object",
@@ -1546,19 +1611,21 @@
             ]
           },
           "adultCapacity": {
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           },
           "childcapacity": {
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           },
           "pricePerNight": {
-            "type": "number"
+            "type": "number",
+            "minimum": 0
           }
         },
         "required": [
           "hotelId",
           "name",
-          "description",
           "type",
           "adultCapacity",
           "childcapacity",
@@ -1591,11 +1658,10 @@
             "type": "string"
           },
           "status": {
-            "type": "string",
+            "type": "number",
             "enum": [
-              "FREE",
-              "BUSY",
-              "CANCELLED"
+              0,
+              1
             ]
           },
           "baseCost": {
@@ -1607,6 +1673,9 @@
           },
           "childCount": {
             "type": "string"
+          },
+          "childrenUnder5Count": {
+            "type": "number"
           },
           "promotionId": {
             "type": "string"
