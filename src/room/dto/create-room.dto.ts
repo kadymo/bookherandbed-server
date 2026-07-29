@@ -1,13 +1,12 @@
 import {
-  IsString,
+  IsEnum,
   IsNotEmpty,
   IsNumber,
-  Min,
-  IsEnum,
   IsOptional,
+  IsString,
+  Min,
 } from 'class-validator';
 import { Type } from '../enum/types.enum';
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateRoomDto {
   @IsString()
