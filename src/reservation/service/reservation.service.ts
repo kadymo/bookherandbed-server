@@ -1,11 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateReservationDto } from '../dto/create-reservation.dto';
 import { UpdateReservationDto } from '../dto/update-reservation.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import {
+  AppliedPromotionSnapshot,
   Reservation,
   reservationDocument,
-  AppliedPromotionSnapshot,
 } from '../schema/reservation.schema';
 import {
   Promotion,
@@ -15,6 +19,7 @@ import { PromotionType } from '../../promotion/enum/promotion-type.enum';
 import { Model } from 'mongoose';
 import { Hotel, HotelDocument } from 'src/hotel/schemas/hotel.schema';
 import { HolidayService } from 'src/holiday/services/holiday.service';
+import { Status } from '../enum/status.enum';
 
 @Injectable()
 export class ReservationService {
@@ -169,5 +174,61 @@ export class ReservationService {
       throw new NotFoundException(`Reservation with ID ${id} not found`);
     }
     return deletedReservation;
+  }
+
+  async cancelReservation(reservationId: string, userId: string) {
+    const reservation = await this.findReservationByIdAndUser(
+      reservationId,
+      userId,
+    );
+
+    this.validateReservationNotCancelled(reservation);
+    this.validateCancellationDeadline(reservation);
+
+    reservation.status = Status.CANCELLED;
+
+    return reservation.save();
+  }
+
+  private async findReservationByIdAndUser(
+    reservationId: string,
+    userId: string,
+  ): Promise<reservationDocument> {
+    const reservation = await this.reservationModel.findOne({
+      _id: reservationId,
+      userId,
+    });
+
+    if (!reservation) {
+      throw new NotFoundException(
+        "Reservation not found or doesn't belong to you.",
+      );
+    }
+
+    return reservation;
+  }
+
+  private validateReservationNotCancelled(
+    reservation: reservationDocument,
+  ): void {
+    if (reservation.status === Status.CANCELLED) {
+      throw new BadRequestException(
+        'This reservation has already been cancelled.',
+      );
+    }
+  }
+
+  private validateCancellationDeadline(reservation: reservationDocument): void {
+    const now = new Date();
+    const startDate = new Date(reservation.startDate);
+
+    const diffInDays =
+      (startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+
+    if (diffInDays <= 3) {
+      throw new BadRequestException(
+        'The cancellation period has expired. Reservations can only be cancelled more than 3 days before the start date.',
+      );
+    }
   }
 }

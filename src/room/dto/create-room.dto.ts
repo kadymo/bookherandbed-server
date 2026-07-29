@@ -7,6 +7,7 @@ import {
   IsOptional,
 } from 'class-validator';
 import { Type } from '../enum/types.enum';
+import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateRoomDto {
   @IsString()

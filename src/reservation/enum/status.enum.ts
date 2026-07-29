@@ -1,4 +1,5 @@
 export enum Status {
-  FREE,
-  BUSY,
+  FREE = 'FREE',
+  BUSY = 'BUSY',
+  CANCELLED = 'CANCELLED',
 }
