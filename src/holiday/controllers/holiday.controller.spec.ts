@@ -44,7 +44,7 @@ describe('HolidayController', () => {
         startDate: new Date(createDto.startDate),
         endDate: new Date(createDto.endDate),
       };
-      (service.create as jest.Mock).mockResolvedValue(mockHoliday as HolidayDocument);
+      (service.create as jest.Mock).mockResolvedValue();
 
       const result = await controller.create(createDto);
       expect(result).toEqual(mockHoliday);
@@ -66,7 +66,7 @@ describe('HolidayController', () => {
         startDate: new Date(createDto.startDate),
         endDate: new Date(createDto.endDate),
       };
-      (service.create as jest.Mock).mockResolvedValue(mockHoliday as HolidayDocument);
+      (service.create as jest.Mock).mockResolvedValue();
 
       const result = await controller.create(createDto);
       expect(result).toEqual(mockHoliday);

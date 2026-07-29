@@ -198,7 +198,9 @@ describe('ReservationService', () => {
         return { exec: jest.fn().mockResolvedValue(null) };
       });
 
-      mockHolidayService.findForHotel.mockResolvedValue([{ _id: 'holiday-1', name: 'Natal' }]);
+      mockHolidayService.findForHotel.mockResolvedValue([
+        { _id: 'holiday-1', name: 'Natal' },
+      ]);
 
       const createDto = {
         userId: 'user-1',
@@ -251,7 +253,9 @@ describe('ReservationService', () => {
         return { exec: jest.fn().mockResolvedValue(null) };
       });
 
-      mockHolidayService.findForHotel.mockResolvedValue([{ _id: 'h1', name: 'Feriado' }]);
+      mockHolidayService.findForHotel.mockResolvedValue([
+        { _id: 'h1', name: 'Feriado' },
+      ]);
 
       const createDto = {
         userId: 'user-1',

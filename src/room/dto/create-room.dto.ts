@@ -4,7 +4,7 @@ import {
   IsNumber,
   Min,
   IsEnum,
-  IsOptional
+  IsOptional,
 } from 'class-validator';
 import { Type } from '../enum/types.enum';
 

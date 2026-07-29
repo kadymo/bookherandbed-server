@@ -54,6 +54,9 @@ describe('HotelService', () => {
   it('should be defined', () => {
     expect(service).toBeDefined();
   });
+  it('should be defined', () => {
+    expect(holidayService).toBeDefined();
+  });
 
   describe('create', () => {
     it('should create and return a new hotel', async () => {
