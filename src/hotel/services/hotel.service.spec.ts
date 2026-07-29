@@ -3,7 +3,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { NotFoundException } from '@nestjs/common';
 import { HotelService } from './hotel.service';
 import { Hotel } from '../schemas/hotel.schema';
-import { HolidayService } from '../../holiday/services/holiday.service'; 
+import { HolidayService } from '../../holiday/services/holiday.service';
 
 describe('HotelService', () => {
   let service: HotelService;

@@ -35,7 +35,6 @@ describe('HolidayService', () => {
   });
 
   it('should have model defined', () => {
-  expect(model).toBeDefined();
-});
-
+    expect(model).toBeDefined();
+  });
 });

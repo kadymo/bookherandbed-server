@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model,  } from 'mongoose';
+import { Model } from 'mongoose';
 import { Holiday, HolidayDocument } from '../schemas/holiday.schema';
 import { CreateHolidayDto } from '../dtos/create-holiday.dto';
 
