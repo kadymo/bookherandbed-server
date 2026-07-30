@@ -27,7 +27,7 @@ export class HotelService {
     @InjectModel(Reservation.name)
     private reservationModel: Model<reservationDocument>,
     private holidayService: HolidayService,
-  ) { }
+  ) {}
 
   async create(createHotelDto: CreateHotelDto): Promise<HotelDocument> {
     const createdHotel = new this.hotelModel(createHotelDto);
