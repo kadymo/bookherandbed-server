@@ -10,5 +10,6 @@ import { Room, RoomSchema } from './schema/room.schema';
   ],
   controllers: [RoomController],
   providers: [RoomService],
+  exports: [MongooseModule, RoomService],
 })
 export class RoomModule {}
