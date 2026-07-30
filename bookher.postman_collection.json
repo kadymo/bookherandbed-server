@@ -496,12 +496,56 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/hotels",
+              "raw": "{{baseUrl}}/hotels?checkIn=&checkOut=&minPrice=&maxPrice=&city=&country=&guests=",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "hotels"
+              ],
+              "query": [
+                {
+                  "key": "checkIn",
+                  "value": "",
+                  "description": "Check-in date (YYYY-MM-DD)",
+                  "disabled": true
+                },
+                {
+                  "key": "checkOut",
+                  "value": "",
+                  "description": "Check-out date (YYYY-MM-DD)",
+                  "disabled": true
+                },
+                {
+                  "key": "minPrice",
+                  "value": "",
+                  "description": "Minimum price per night",
+                  "disabled": true
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "",
+                  "description": "Maximum price per night",
+                  "disabled": true
+                },
+                {
+                  "key": "city",
+                  "value": "",
+                  "description": "City name",
+                  "disabled": true
+                },
+                {
+                  "key": "country",
+                  "value": "",
+                  "description": "Country name",
+                  "disabled": true
+                },
+                {
+                  "key": "guests",
+                  "value": "",
+                  "description": "Number of guests",
+                  "disabled": true
+                }
               ]
             }
           },
