@@ -17,5 +17,6 @@ import { Hotel, HotelSchema } from '../hotel/schemas/hotel.schema';
   ],
   controllers: [ReservationController],
   providers: [ReservationService],
+  exports: [MongooseModule, ReservationService],
 })
 export class ReservationModule {}

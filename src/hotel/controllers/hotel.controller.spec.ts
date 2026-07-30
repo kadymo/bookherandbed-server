@@ -101,13 +101,13 @@ describe('HotelController', () => {
         mockHotels as unknown as HotelDocument[],
       );
 
-      const result = await controller.findAll();
+      const result = await controller.findAll({});
       expect(result).toHaveLength(2);
       expect(result[0]).toBeInstanceOf(HotelResponseDto);
       expect(result[1]).toBeInstanceOf(HotelResponseDto);
       expect(result[0].id).toBe(mockId1.toString());
       expect(result[1].id).toBe(mockId2.toString());
-      expect(mockHotelService.findAll).toHaveBeenCalled();
+      expect(mockHotelService.findAll).toHaveBeenCalledWith({});
     });
   });
 

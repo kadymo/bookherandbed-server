@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
@@ -13,6 +14,7 @@ import { Types } from 'mongoose';
 import { HotelService } from '../services/hotel.service';
 import { CreateHotelDto } from '../dtos/create-hotel.dto';
 import { UpdateHotelDto } from '../dtos/update-hotel.dto';
+import { FilterHotelDto } from '../dtos/filter-hotel.dto';
 import { HotelResponseDto } from '../dtos/hotel-response.dto';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -37,8 +39,10 @@ export class HotelController {
   }
 
   @Get()
-  async findAll(): Promise<HotelResponseDto[]> {
-    const hotels = await this.hotelService.findAll();
+  async findAll(
+    @Query() filterDto: FilterHotelDto,
+  ): Promise<HotelResponseDto[]> {
+    const hotels = await this.hotelService.findAll(filterDto);
     return hotels.map((hotel) => new HotelResponseDto(hotel));
   }
 

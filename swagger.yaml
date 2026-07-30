@@ -140,7 +140,45 @@ paths:
         - hotels
     get:
       operationId: HotelController_findAll
-      parameters: []
+      parameters:
+        - name: checkIn
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: checkOut
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            type: number
+        - name: maxPrice
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            type: number
+        - name: city
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: country
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: guests
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            type: number
       responses:
         "200":
           description: ""
@@ -324,99 +362,6 @@ paths:
         - bearer: []
       tags:
         - holidays
-  /users:
-    post:
-      operationId: UserController_create
-      parameters: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateUserDto"
-      responses:
-        "201":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserResponseDto"
-      security: &a6
-        - bearer: []
-      tags: &a7
-        - users
-    get:
-      operationId: UserController_findAll
-      parameters: []
-      responses:
-        "200":
-          description: ""
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/UserResponseDto"
-      security: *a6
-      tags: *a7
-  /users/{id}:
-    get:
-      operationId: UserController_findOne
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            $ref: "#/components/schemas/ObjectId"
-      responses:
-        "200":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserResponseDto"
-      security: *a6
-      tags: *a7
-    patch:
-      operationId: UserController_update
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            $ref: "#/components/schemas/ObjectId"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateUserDto"
-      responses:
-        "200":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserResponseDto"
-      security: *a6
-      tags: *a7
-    delete:
-      operationId: UserController_remove
-      parameters:
-        - name: id
-          required: true
-          in: path
-          schema:
-            $ref: "#/components/schemas/ObjectId"
-      responses:
-        "200":
-          description: ""
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserResponseDto"
-      security: *a6
-      tags: *a7
   /room:
     post:
       operationId: RoomController_create
@@ -436,7 +381,7 @@ paths:
                 type: object
       security:
         - bearer: []
-      tags: &a8
+      tags: &a6
         - rooms
     get:
       operationId: RoomController_findAll
@@ -450,7 +395,7 @@ paths:
                 type: array
                 items:
                   type: object
-      tags: *a8
+      tags: *a6
   /room/{id}:
     get:
       operationId: RoomController_findOne
@@ -467,7 +412,7 @@ paths:
             application/json:
               schema:
                 type: object
-      tags: *a8
+      tags: *a6
     patch:
       operationId: RoomController_update
       parameters:
@@ -491,7 +436,7 @@ paths:
                 type: object
       security:
         - bearer: []
-      tags: *a8
+      tags: *a6
     delete:
       operationId: RoomController_remove
       parameters:
@@ -509,7 +454,7 @@ paths:
                 type: object
       security:
         - bearer: []
-      tags: *a8
+      tags: *a6
   /reservation:
     post:
       operationId: ReservationController_create
@@ -527,9 +472,9 @@ paths:
             application/json:
               schema:
                 type: object
-      security: &a9
+      security: &a7
         - bearer: []
-      tags: &a10
+      tags: &a8
         - reservations
     get:
       operationId: ReservationController_findAll
@@ -543,8 +488,8 @@ paths:
                 type: array
                 items:
                   type: object
-      security: *a9
-      tags: *a10
+      security: *a7
+      tags: *a8
   /reservation/history:
     get:
       operationId: ReservationController_findUserHistory
@@ -558,8 +503,8 @@ paths:
                 type: array
                 items:
                   type: object
-      security: *a9
-      tags: *a10
+      security: *a7
+      tags: *a8
   /reservation/{id}:
     get:
       operationId: ReservationController_findOne
@@ -576,8 +521,8 @@ paths:
             application/json:
               schema:
                 type: object
-      security: *a9
-      tags: *a10
+      security: *a7
+      tags: *a8
     patch:
       operationId: ReservationController_update
       parameters:
@@ -599,8 +544,8 @@ paths:
             application/json:
               schema:
                 type: object
-      security: *a9
-      tags: *a10
+      security: *a7
+      tags: *a8
     delete:
       operationId: ReservationController_remove
       parameters:
@@ -616,6 +561,113 @@ paths:
             application/json:
               schema:
                 type: object
+      security: *a7
+      tags: *a8
+  /reservation/cancel/{id}:
+    patch:
+      operationId: ReservationController_cancel
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a7
+      tags: *a8
+  /users:
+    post:
+      operationId: UserController_create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+      security: &a9
+        - bearer: []
+      tags: &a10
+        - users
+    get:
+      operationId: UserController_findAll
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserResponseDto"
+      security: *a9
+      tags: *a10
+  /users/{id}:
+    get:
+      operationId: UserController_findOne
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+      security: *a9
+      tags: *a10
+    patch:
+      operationId: UserController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+      security: *a9
+      tags: *a10
+    delete:
+      operationId: UserController_remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            $ref: "#/components/schemas/ObjectId"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
       security: *a9
       tags: *a10
   /auth/register:
@@ -899,6 +951,84 @@ components:
         - startDate
         - endDate
         - isGlobal
+    CreateRoomDto:
+      type: object
+      properties:
+        hotelId:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum:
+            - ONE_SIMPLE_BED
+            - TWO_SIMPLE_BED
+            - THREE_SIMPLE_BED
+            - ONE_SUITE_BED
+            - ONE_SUITE_BED_ONE_SIMPLE_BED
+        adultCapacity:
+          type: number
+          minimum: 0
+        childcapacity:
+          type: number
+          minimum: 0
+        pricePerNight:
+          type: number
+          minimum: 0
+      required:
+        - hotelId
+        - name
+        - type
+        - adultCapacity
+        - childcapacity
+        - pricePerNight
+    UpdateRoomDto:
+      type: object
+      properties: {}
+    CreateReservationDto:
+      type: object
+      properties:
+        userId:
+          type: string
+        hotelId:
+          type: string
+        roomIds:
+          type: array
+          items:
+            type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        status:
+          type: string
+          enum:
+            - FREE
+            - BUSY
+            - CANCELLED
+        baseCost:
+          type: number
+          minimum: 0
+        adultCount:
+          type: string
+        childCount:
+          type: string
+        childrenUnder5Count:
+          type: number
+        promotionId:
+          type: string
+      required:
+        - userId
+        - hotelId
+        - roomIds
+        - startDate
+        - endDate
+        - baseCost
+    UpdateReservationDto:
+      type: object
+      properties: {}
     CreateUserDto:
       type: object
       properties:
@@ -960,83 +1090,6 @@ components:
             - admin
             - user
           type: string
-    CreateRoomDto:
-      type: object
-      properties:
-        hotelId:
-          type: string
-        name:
-          type: string
-        description:
-          type: string
-        type:
-          type: string
-          enum:
-            - ONE_SIMPLE_BED
-            - TWO_SIMPLE_BED
-            - THREE_SIMPLE_BED
-            - ONE_SUITE_BED
-            - ONE_SUITE_BED_ONE_SIMPLE_BED
-        adultCapacity:
-          type: number
-          minimum: 0
-        childcapacity:
-          type: number
-          minimum: 0
-        pricePerNight:
-          type: number
-          minimum: 0
-      required:
-        - hotelId
-        - name
-        - type
-        - adultCapacity
-        - childcapacity
-        - pricePerNight
-    UpdateRoomDto:
-      type: object
-      properties: {}
-    CreateReservationDto:
-      type: object
-      properties:
-        userId:
-          type: string
-        hotelId:
-          type: string
-        roomIds:
-          type: array
-          items:
-            type: string
-        startDate:
-          type: string
-        endDate:
-          type: string
-        status:
-          type: number
-          enum:
-            - 0
-            - 1
-        baseCost:
-          type: number
-          minimum: 0
-        adultCount:
-          type: string
-        childCount:
-          type: string
-        childrenUnder5Count:
-          type: number
-        promotionId:
-          type: string
-      required:
-        - userId
-        - hotelId
-        - roomIds
-        - startDate
-        - endDate
-        - baseCost
-    UpdateReservationDto:
-      type: object
-      properties: {}
     LoginDto:
       type: object
       properties:
