@@ -41,6 +41,16 @@ export class CreateHotelDto {
 
   @IsOptional()
   @IsArray()
+  @IsString({ each: true })
+  readonly amenities?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  readonly images?: string[];
+
+  @IsOptional()
+  @IsArray()
   @IsMongoId({ each: true })
   readonly promotions?: string[];
 }
