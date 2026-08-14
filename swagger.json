@@ -651,7 +651,16 @@
       },
       "get": {
         "operationId": "RoomController_findAll",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -1238,24 +1247,69 @@
         ]
       }
     },
+    "/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/auth/profile": {
       "get": {
         "operationId": "AuthController_getProfile",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/upload/images": {
+      "post": {
+        "operationId": "UploadController_uploadImages",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "upload"
+        ]
+      }
+    },
+    "/upload/image": {
+      "post": {
+        "operationId": "UploadController_uploadSingleImage",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "upload"
         ]
       }
     }
@@ -1311,6 +1365,18 @@
           },
           "location": {
             "$ref": "#/components/schemas/LocationPointDto"
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "promotions": {
             "type": "array",
@@ -1409,6 +1475,18 @@
           "location": {
             "$ref": "#/components/schemas/LocationPoint"
           },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "activePromotions": {
             "type": "array",
             "items": {
@@ -1453,6 +1531,8 @@
           "state",
           "country",
           "location",
+          "amenities",
+          "images",
           "activePromotions",
           "activeHolidays"
         ]
@@ -1484,6 +1564,18 @@
           },
           "location": {
             "$ref": "#/components/schemas/LocationPointDto"
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "promotions": {
             "type": "array",
@@ -1624,6 +1716,18 @@
           "pricePerNight": {
             "type": "number",
             "minimum": 0
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

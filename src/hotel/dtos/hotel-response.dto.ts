@@ -12,6 +12,8 @@ export class HotelResponseDto {
   readonly state: string;
   readonly country: string;
   readonly location: LocationPoint;
+  readonly amenities: string[];
+  readonly images: string[];
   readonly activePromotions: PromotionResponseDto[];
   readonly activeHolidays: {
     id: string;
@@ -29,6 +31,8 @@ export class HotelResponseDto {
     this.state = entity.state;
     this.country = entity.country;
     this.location = entity.location;
+    this.amenities = entity.amenities || [];
+    this.images = entity.images || [];
 
     const now = new Date();
     const promotions = (entity.promotions ||

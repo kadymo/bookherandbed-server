@@ -15,6 +15,8 @@ import { RoomModule } from './room/room.module';
 import { ReservationModule } from './reservation/reservation.module';
 import { AuthModule } from './auth/auth.module';
 import { HolidayModule } from './holiday/holiday.module';
+import { CloudinaryModule } from './cloudinary/cloudinary.module';
+import { UploadModule } from './upload/upload.module';
 
 @Module({
   imports: [
@@ -35,6 +37,8 @@ import { HolidayModule } from './holiday/holiday.module';
     ReservationModule,
     AuthModule,
     HolidayModule,
+    CloudinaryModule,
+    UploadModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],

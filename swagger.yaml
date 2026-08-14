@@ -385,7 +385,12 @@ paths:
         - rooms
     get:
       operationId: RoomController_findAll
-      parameters: []
+      parameters:
+        - name: hotelId
+          required: false
+          in: query
+          schema:
+            type: string
       responses:
         "200":
           description: ""
@@ -703,6 +708,14 @@ paths:
         "201":
           description: ""
       tags: *a11
+  /auth/logout:
+    post:
+      operationId: AuthController_logout
+      parameters: []
+      responses:
+        "201":
+          description: ""
+      tags: *a11
   /auth/profile:
     get:
       operationId: AuthController_getProfile
@@ -710,11 +723,28 @@ paths:
       responses:
         "200":
           description: ""
-          content:
-            application/json:
-              schema:
-                type: object
       tags: *a11
+  /upload/images:
+    post:
+      operationId: UploadController_uploadImages
+      parameters: []
+      responses:
+        "201":
+          description: ""
+      security:
+        - bearer: []
+      tags: &a12
+        - upload
+  /upload/image:
+    post:
+      operationId: UploadController_uploadSingleImage
+      parameters: []
+      responses:
+        "201":
+          description: ""
+      security:
+        - bearer: []
+      tags: *a12
 info:
   title: Server API
   description: The server API description
@@ -753,6 +783,14 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/LocationPointDto"
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
         promotions:
           type: array
           items:
@@ -823,6 +861,14 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/LocationPoint"
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
         activePromotions:
           type: array
           items:
@@ -856,6 +902,8 @@ components:
         - state
         - country
         - location
+        - amenities
+        - images
         - activePromotions
         - activeHolidays
     ObjectId:
@@ -878,6 +926,14 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/LocationPointDto"
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
         promotions:
           type: array
           items:
@@ -977,6 +1033,14 @@ components:
         pricePerNight:
           type: number
           minimum: 0
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
       required:
         - hotelId
         - name

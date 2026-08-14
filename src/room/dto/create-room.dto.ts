@@ -4,6 +4,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsArray,
   Min,
 } from 'class-validator';
 import { Type } from '../enum/types.enum';
@@ -39,4 +40,14 @@ export class CreateRoomDto {
   @Min(0)
   @IsNotEmpty()
   pricePerNight: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  amenities?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  images?: string[];
 }

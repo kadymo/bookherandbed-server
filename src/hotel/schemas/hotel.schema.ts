@@ -38,6 +38,12 @@ export class Hotel {
   @Prop({ type: SchemaFactory.createForClass(LocationPoint), required: false })
   location: LocationPoint;
 
+  @Prop({ type: [String], default: [] })
+  amenities: string[];
+
+  @Prop({ type: [String], default: [] })
+  images: string[];
+
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Promotion' }], default: [] })
   promotions: Types.ObjectId[];
 }
