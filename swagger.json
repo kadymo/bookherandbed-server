@@ -651,7 +651,16 @@
       },
       "get": {
         "operationId": "RoomController_findAll",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -1263,6 +1272,44 @@
         },
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/upload/images": {
+      "post": {
+        "operationId": "UploadController_uploadImages",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "upload"
+        ]
+      }
+    },
+    "/upload/image": {
+      "post": {
+        "operationId": "UploadController_uploadSingleImage",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "upload"
         ]
       }
     }

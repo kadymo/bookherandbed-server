@@ -385,7 +385,12 @@ paths:
         - rooms
     get:
       operationId: RoomController_findAll
-      parameters: []
+      parameters:
+        - name: hotelId
+          required: false
+          in: query
+          schema:
+            type: string
       responses:
         "200":
           description: ""
@@ -719,6 +724,27 @@ paths:
         "200":
           description: ""
       tags: *a11
+  /upload/images:
+    post:
+      operationId: UploadController_uploadImages
+      parameters: []
+      responses:
+        "201":
+          description: ""
+      security:
+        - bearer: []
+      tags: &a12
+        - upload
+  /upload/image:
+    post:
+      operationId: UploadController_uploadSingleImage
+      parameters: []
+      responses:
+        "201":
+          description: ""
+      security:
+        - bearer: []
+      tags: *a12
 info:
   title: Server API
   description: The server API description
