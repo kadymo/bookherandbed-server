@@ -1,13 +1,15 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, Inject, BadRequestException } from '@nestjs/common';
 import {
   v2 as cloudinary,
   UploadApiResponse,
   UploadApiErrorResponse,
 } from 'cloudinary';
 import * as streamifier from 'streamifier';
+import { CLOUDINARY } from './cloudinary.provider';
 
 @Injectable()
 export class CloudinaryService {
+  constructor(@Inject(CLOUDINARY) private readonly cloudinaryConfig: any) {}
   uploadImage(
     file: Express.Multer.File,
     folder: string = 'bookher-and-bed',
@@ -28,8 +30,8 @@ export class CloudinaryService {
               error instanceof Error
                 ? error
                 : new Error(
-                    typeof error === 'string' ? error : JSON.stringify(error),
-                  );
+                  typeof error === 'string' ? error : JSON.stringify(error),
+                );
             return reject(errReason);
           }
           if (!result) {
