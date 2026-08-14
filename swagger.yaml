@@ -757,6 +757,14 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/LocationPointDto"
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
         promotions:
           type: array
           items:
@@ -827,6 +835,14 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/LocationPoint"
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
         activePromotions:
           type: array
           items:
@@ -860,6 +876,8 @@ components:
         - state
         - country
         - location
+        - amenities
+        - images
         - activePromotions
         - activeHolidays
     ObjectId:
@@ -882,6 +900,14 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/LocationPointDto"
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
         promotions:
           type: array
           items:
@@ -981,6 +1007,14 @@ components:
         pricePerNight:
           type: number
           minimum: 0
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
       required:
         - hotelId
         - name

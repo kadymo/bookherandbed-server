@@ -1319,6 +1319,18 @@
           "location": {
             "$ref": "#/components/schemas/LocationPointDto"
           },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "promotions": {
             "type": "array",
             "items": {
@@ -1416,6 +1428,18 @@
           "location": {
             "$ref": "#/components/schemas/LocationPoint"
           },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "activePromotions": {
             "type": "array",
             "items": {
@@ -1460,6 +1484,8 @@
           "state",
           "country",
           "location",
+          "amenities",
+          "images",
           "activePromotions",
           "activeHolidays"
         ]
@@ -1491,6 +1517,18 @@
           },
           "location": {
             "$ref": "#/components/schemas/LocationPointDto"
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "promotions": {
             "type": "array",
@@ -1631,6 +1669,18 @@
           "pricePerNight": {
             "type": "number",
             "minimum": 0
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

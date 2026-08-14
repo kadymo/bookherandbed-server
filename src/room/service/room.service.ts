@@ -2,47 +2,65 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateRoomDto } from '../dto/create-room.dto';
 import { UpdateRoomDto } from '../dto/update-room.dto';
 import { InjectModel } from '@nestjs/mongoose';
-import { Room, RoomDocument } from '../schema/room.schema';
+import { Room } from '../schema/room.schema';
 import { Model } from 'mongoose';
 
 @Injectable()
 export class RoomService {
   constructor(@InjectModel(Room.name) private roomModel: Model<Room>) {}
 
-  async create(createRoomDto: CreateRoomDto): Promise<RoomDocument> {
-    return await new this.roomModel(createRoomDto).save();
+  async create(createRoomDto: CreateRoomDto): Promise<any> {
+    const room = await new this.roomModel(createRoomDto).save();
+    return this.mapToResponse(room);
   }
 
-  findAll(): Promise<RoomDocument[]> {
-    return this.roomModel.find().exec();
+  async findAll(hotelId?: string): Promise<any[]> {
+    const filter = hotelId ? { hotelId } : {};
+    const rooms = await this.roomModel.find(filter).exec();
+    return rooms.map((r) => this.mapToResponse(r));
   }
 
-  async findOne(id: string): Promise<RoomDocument> {
+  async findOne(id: string): Promise<any> {
     const roomFound = await this.roomModel.findById(id).exec();
     if (!roomFound) {
       throw new NotFoundException(`Room with ID ${id} not found`);
     }
-    return roomFound;
+    return this.mapToResponse(roomFound);
   }
 
   async update(
     id: string,
     updateRoomDto: UpdateRoomDto,
-  ): Promise<RoomDocument> {
+  ): Promise<any> {
     const updatedRoom = await this.roomModel
       .findByIdAndUpdate(id, updateRoomDto, { new: true })
       .exec();
     if (!updatedRoom) {
       throw new NotFoundException(`Room with ID ${id} not found`);
     }
-    return updatedRoom;
+    return this.mapToResponse(updatedRoom);
   }
 
-  async remove(id: string): Promise<RoomDocument> {
+  async remove(id: string): Promise<any> {
     const deletedRoom = await this.roomModel.findByIdAndDelete(id).exec();
     if (!deletedRoom) {
       throw new NotFoundException(`Room with ID ${id} not found`);
     }
-    return deletedRoom;
+    return this.mapToResponse(deletedRoom);
+  }
+
+  private mapToResponse(r: any) {
+    return {
+      id: r._id.toString(),
+      hotelId: r.hotelId,
+      name: r.name,
+      description: r.description,
+      type: r.type,
+      adultCapacity: r.adultCapacity,
+      childcapacity: r.childcapacity,
+      pricePerNight: r.pricePerNight,
+      amenities: r.amenities || [],
+      images: r.images || [],
+    };
   }
 }

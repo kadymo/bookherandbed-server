@@ -6,9 +6,10 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { RoomService } from '../service/room.service';
 import { CreateRoomDto } from '../dto/create-room.dto';
@@ -33,8 +34,9 @@ export class RoomController {
   }
 
   @Get()
-  findAll() {
-    return this.roomService.findAll();
+  @ApiQuery({ name: 'hotelId', required: false, type: String })
+  findAll(@Query('hotelId') hotelId?: string) {
+    return this.roomService.findAll(hotelId);
   }
 
   @Get(':id')
