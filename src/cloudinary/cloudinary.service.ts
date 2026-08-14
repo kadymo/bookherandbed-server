@@ -9,7 +9,10 @@ import { CLOUDINARY } from './cloudinary.provider';
 
 @Injectable()
 export class CloudinaryService {
-  constructor(@Inject(CLOUDINARY) private readonly cloudinaryConfig: any) {}
+  constructor(
+    @Inject(CLOUDINARY)
+    private readonly cloudinaryConfig: Record<string, unknown>,
+  ) {}
   uploadImage(
     file: Express.Multer.File,
     folder: string = 'bookher-and-bed',
@@ -30,8 +33,8 @@ export class CloudinaryService {
               error instanceof Error
                 ? error
                 : new Error(
-                  typeof error === 'string' ? error : JSON.stringify(error),
-                );
+                    typeof error === 'string' ? error : JSON.stringify(error),
+                  );
             return reject(errReason);
           }
           if (!result) {

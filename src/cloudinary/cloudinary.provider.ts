@@ -14,5 +14,3 @@ export const CloudinaryProvider = {
   },
   inject: [ConfigService],
 };
-
-
