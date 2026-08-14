@@ -703,6 +703,14 @@ paths:
         "201":
           description: ""
       tags: *a11
+  /auth/logout:
+    post:
+      operationId: AuthController_logout
+      parameters: []
+      responses:
+        "201":
+          description: ""
+      tags: *a11
   /auth/profile:
     get:
       operationId: AuthController_getProfile
@@ -710,10 +718,6 @@ paths:
       responses:
         "200":
           description: ""
-          content:
-            application/json:
-              schema:
-                type: object
       tags: *a11
 info:
   title: Server API
