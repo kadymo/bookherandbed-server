@@ -1,5 +1,9 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { v2 as cloudinary, UploadApiResponse, UploadApiErrorResponse } from 'cloudinary';
+import {
+  v2 as cloudinary,
+  UploadApiResponse,
+  UploadApiErrorResponse,
+} from 'cloudinary';
 import * as streamifier from 'streamifier';
 
 @Injectable()
@@ -8,19 +12,30 @@ export class CloudinaryService {
     file: Express.Multer.File,
     folder: string = 'bookher-and-bed',
   ): Promise<UploadApiResponse | UploadApiErrorResponse> {
-    return new Promise((resolve, reject) => {
-      if (!file || !file.buffer) {
-        return reject(new BadRequestException('No file buffer provided'));
-      }
+    if (!file || !file.buffer) {
+      throw new BadRequestException('No file buffer provided');
+    }
 
+    return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           folder,
           resource_type: 'auto',
         },
         (error, result) => {
-          if (error) return reject(error);
-          if (!result) return reject(new BadRequestException('Image upload failed'));
+          if (error) {
+            const errReason: Error =
+              error instanceof Error
+                ? error
+                : new Error(
+                    typeof error === 'string' ? error : JSON.stringify(error),
+                  );
+            return reject(errReason);
+          }
+          if (!result) {
+            const errReason: Error = new Error('Image upload failed');
+            return reject(errReason);
+          }
           resolve(result);
         },
       );

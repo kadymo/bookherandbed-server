@@ -2,25 +2,39 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateRoomDto } from '../dto/create-room.dto';
 import { UpdateRoomDto } from '../dto/update-room.dto';
 import { InjectModel } from '@nestjs/mongoose';
-import { Room } from '../schema/room.schema';
+import { Room, RoomDocument } from '../schema/room.schema';
 import { Model } from 'mongoose';
+import { Type } from '../enum/types.enum';
+
+export interface RoomResponse {
+  id: string;
+  hotelId: string;
+  name: string;
+  description?: string;
+  type: Type;
+  adultCapacity: number;
+  childcapacity: number;
+  pricePerNight: number;
+  amenities: string[];
+  images: string[];
+}
 
 @Injectable()
 export class RoomService {
   constructor(@InjectModel(Room.name) private roomModel: Model<Room>) {}
 
-  async create(createRoomDto: CreateRoomDto): Promise<any> {
+  async create(createRoomDto: CreateRoomDto): Promise<RoomResponse> {
     const room = await new this.roomModel(createRoomDto).save();
     return this.mapToResponse(room);
   }
 
-  async findAll(hotelId?: string): Promise<any[]> {
+  async findAll(hotelId?: string): Promise<RoomResponse[]> {
     const filter = hotelId ? { hotelId } : {};
     const rooms = await this.roomModel.find(filter).exec();
     return rooms.map((r) => this.mapToResponse(r));
   }
 
-  async findOne(id: string): Promise<any> {
+  async findOne(id: string): Promise<RoomResponse> {
     const roomFound = await this.roomModel.findById(id).exec();
     if (!roomFound) {
       throw new NotFoundException(`Room with ID ${id} not found`);
@@ -31,7 +45,7 @@ export class RoomService {
   async update(
     id: string,
     updateRoomDto: UpdateRoomDto,
-  ): Promise<any> {
+  ): Promise<RoomResponse> {
     const updatedRoom = await this.roomModel
       .findByIdAndUpdate(id, updateRoomDto, { new: true })
       .exec();
@@ -41,7 +55,7 @@ export class RoomService {
     return this.mapToResponse(updatedRoom);
   }
 
-  async remove(id: string): Promise<any> {
+  async remove(id: string): Promise<RoomResponse> {
     const deletedRoom = await this.roomModel.findByIdAndDelete(id).exec();
     if (!deletedRoom) {
       throw new NotFoundException(`Room with ID ${id} not found`);
@@ -49,7 +63,7 @@ export class RoomService {
     return this.mapToResponse(deletedRoom);
   }
 
-  private mapToResponse(r: any) {
+  private mapToResponse(r: RoomDocument): RoomResponse {
     return {
       id: r._id.toString(),
       hotelId: r.hotelId,

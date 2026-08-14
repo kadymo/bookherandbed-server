@@ -10,6 +10,7 @@ import {
 import { FilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer-options.interface';
 import { ApiTags, ApiConsumes, ApiBearerAuth } from '@nestjs/swagger';
+import { UploadApiResponse } from 'cloudinary';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -61,6 +62,6 @@ export class UploadController {
       throw new BadRequestException('No image file uploaded');
     }
     const result = await this.cloudinaryService.uploadImage(file);
-    return { url: (result as any).secure_url };
+    return { url: (result as UploadApiResponse).secure_url };
   }
 }

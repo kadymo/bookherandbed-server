@@ -52,7 +52,10 @@ describe('AuthController', () => {
       authService.register.mockResolvedValue(userResponse);
       authService.login.mockResolvedValue({ access_token: 'jwt-token' });
 
-      const result = await controller.register(createUserDto, mockResponse as Response);
+      const result = await controller.register(
+        createUserDto,
+        mockResponse as Response,
+      );
 
       expect(authService.register).toHaveBeenCalledWith(createUserDto);
       expect(mockResponse.cookie).toHaveBeenCalled();

@@ -9,8 +9,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor() {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (request: Request) => {
-          return request?.cookies?.access_token || null;
+        (request: Request): string | null => {
+          const cookies = request?.cookies as
+            Record<string, string> | undefined;
+          return cookies?.access_token || null;
         },
         ExtractJwt.fromAuthHeaderAsBearerToken(),
       ]),
