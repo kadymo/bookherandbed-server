@@ -1,13 +1,18 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, Inject, BadRequestException } from '@nestjs/common';
 import {
   v2 as cloudinary,
   UploadApiResponse,
   UploadApiErrorResponse,
 } from 'cloudinary';
 import * as streamifier from 'streamifier';
+import { CLOUDINARY } from './cloudinary.provider';
 
 @Injectable()
 export class CloudinaryService {
+  constructor(
+    @Inject(CLOUDINARY)
+    private readonly cloudinaryConfig: Record<string, unknown>,
+  ) {}
   uploadImage(
     file: Express.Multer.File,
     folder: string = 'bookher-and-bed',
