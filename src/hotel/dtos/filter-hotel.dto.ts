@@ -41,4 +41,8 @@ export class FilterHotelDto {
   @IsNumber()
   @Min(1)
   guests?: number;
+
+  @IsOptional()
+  @IsString()
+  name?: string;
 }

@@ -286,6 +286,14 @@
               "minimum": 1,
               "type": "number"
             }
+          },
+          {
+            "name": "name",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {

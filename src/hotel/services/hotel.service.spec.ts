@@ -120,6 +120,25 @@ describe('HotelService', () => {
       );
     });
 
+    it('should query by name using regex when name parameter is provided', async () => {
+      const mockHotels = [{ _id: '1', name: 'Grand Hotel' }];
+      model.find.mockReturnValue({
+        populate: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(mockHotels),
+        }),
+      });
+
+      const result = await service.findAll({ name: 'Grand' });
+      expect(result).toEqual(mockHotels);
+      expect(model.find).toHaveBeenCalledWith({
+        $or: [
+          { name: { $regex: 'Grand', $options: 'i' } },
+          { city: { $regex: 'Grand', $options: 'i' } },
+          { country: { $regex: 'Grand', $options: 'i' } },
+        ],
+      });
+    });
+
     it('should filter hotels by price range and combined guest capacity', async () => {
       const mockHotels = [
         { _id: 'hotel-1', name: 'Hotel 1' },
