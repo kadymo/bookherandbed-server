@@ -35,7 +35,7 @@ export class HotelService {
   }
 
   async findAll(filterDto?: FilterHotelDto): Promise<HotelDocument[]> {
-    const { checkIn, checkOut, minPrice, maxPrice, city, country, guests } =
+    const { checkIn, checkOut, minPrice, maxPrice, city, country, guests, name } =
       filterDto || {};
 
     if ((checkIn && !checkOut) || (!checkIn && checkOut)) {
@@ -46,6 +46,13 @@ export class HotelService {
 
     const query: Record<string, unknown> = {};
 
+    if (name) {
+      query.$or = [
+        { name: { $regex: name, $options: 'i' } },
+        { city: { $regex: name, $options: 'i' } },
+        { country: { $regex: name, $options: 'i' } },
+      ];
+    }
     if (city) {
       query.city = { $regex: city, $options: 'i' };
     }
