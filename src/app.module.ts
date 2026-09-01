@@ -22,7 +22,9 @@ import { UploadModule } from './upload/upload.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    MongooseModule.forRoot('mongodb://localhost:27017/bookher-and-bed'),
+    MongooseModule.forRoot(
+      process.env.MONGODB_URI || 'mongodb://localhost:27017/bookher-and-bed',
+    ),
     HotelModule,
     UserModule,
     PromotionModule,
