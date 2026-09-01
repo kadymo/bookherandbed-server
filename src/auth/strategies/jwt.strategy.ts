@@ -4,6 +4,9 @@ import { Injectable } from '@nestjs/common';
 import { JwtPayload } from '../interfaces/jwt-payload.interface';
 import { Request } from 'express';
 
+import { AuthenticatedUser } from '../interfaces/authenticated-user.interface';
+import { UserRole } from '../../user/enum/user.role';
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor() {
@@ -21,12 +24,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: JwtPayload) {
+  validate(payload: JwtPayload): AuthenticatedUser {
     return {
-      userId: payload.sub,
+      id: payload.sub,
       username: payload.username,
       email: payload.email,
-      role: payload.role,
+      role: (payload.role as UserRole) || UserRole.USER,
     };
   }
 }

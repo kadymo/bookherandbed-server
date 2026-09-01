@@ -6,7 +6,6 @@ import { AuthService } from '../services/auth.service';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { LoginDto } from '../dtos/login.dto';
 import { CurrentUser } from '../decorators/current-user.decorator';
-import type { JwtPayload } from '../interfaces/jwt-payload.interface';
 import type { AuthenticatedUser } from '../interfaces/authenticated-user.interface';
 import { CreateUserDto } from '../../user/dtos/create-user.dto';
 import { UserResponseDto } from '../../user/dtos/user-response.dto';
@@ -59,9 +58,9 @@ export class AuthController {
 
   @Get('profile')
   @UseGuards(JwtAuthGuard)
-  getProfile(@CurrentUser() user: JwtPayload) {
+  getProfile(@CurrentUser() user: AuthenticatedUser): AuthenticatedUser {
     return {
-      id: user.sub,
+      id: user.id,
       username: user.username,
       email: user.email,
       role: user.role,
