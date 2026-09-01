@@ -396,6 +396,16 @@ paths:
           in: query
           schema:
             type: string
+        - name: checkIn
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: checkOut
+          required: false
+          in: query
+          schema:
+            type: string
       responses:
         "200":
           description: ""
@@ -728,6 +738,10 @@ paths:
       responses:
         "200":
           description: ""
+          content:
+            application/json:
+              schema:
+                type: object
       tags: *a11
   /upload/images:
     post:

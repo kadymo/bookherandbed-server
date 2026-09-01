@@ -35,8 +35,16 @@ export class HotelService {
   }
 
   async findAll(filterDto?: FilterHotelDto): Promise<HotelDocument[]> {
-    const { checkIn, checkOut, minPrice, maxPrice, city, country, guests, name } =
-      filterDto || {};
+    const {
+      checkIn,
+      checkOut,
+      minPrice,
+      maxPrice,
+      city,
+      country,
+      guests,
+      name,
+    } = filterDto || {};
 
     if ((checkIn && !checkOut) || (!checkIn && checkOut)) {
       throw new BadRequestException(

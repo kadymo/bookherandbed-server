@@ -16,6 +16,7 @@ import { UpdateReservationDto } from '../dto/update-reservation.dto';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../../auth/interfaces/authenticated-user.interface';
 
 @ApiTags('reservations')
 @ApiBearerAuth()
@@ -35,8 +36,8 @@ export class ReservationController {
   }
 
   @Get('history')
-  findUserHistory(@CurrentUser() user: { userId: string }) {
-    return this.reservationService.findUserHistory(user.userId);
+  findUserHistory(@CurrentUser() user: AuthenticatedUser) {
+    return this.reservationService.findUserHistory(user.id);
   }
 
   @Get(':id')
@@ -60,8 +61,8 @@ export class ReservationController {
   @Patch('/cancel/:id')
   async cancel(
     @Param('id') reservationId: string,
-    @CurrentUser() user: { userId: string },
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    await this.reservationService.cancelReservation(reservationId, user.userId);
+    await this.reservationService.cancelReservation(reservationId, user.id);
   }
 }

@@ -51,6 +51,24 @@ export class ReservationService {
     const hotel = await this.hotelModel.findById(hotelId).exec();
     if (!hotel) throw new NotFoundException(`Hotel ${hotelId} not found`);
 
+    // Verifica se algum dos quartos selecionados já está reservado no período
+    const overlappingReservations = await this.reservationModel
+      .find({
+        roomIds: { $in: roomIds },
+        status: { $ne: Status.CANCELLED },
+        $and: [
+          { startDate: { $lt: endDate } },
+          { endDate: { $gt: startDate } },
+        ],
+      })
+      .exec();
+
+    if (overlappingReservations.length > 0) {
+      throw new BadRequestException(
+        'Um ou mais quartos selecionados já possuem reserva para as datas informadas.',
+      );
+    }
+
     //  Verifica feriados
     const holidays = await this.holidayService.findForHotel(
       hotel.country,

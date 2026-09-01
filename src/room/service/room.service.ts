@@ -6,6 +6,12 @@ import { Room, RoomDocument } from '../schema/room.schema';
 import { Model } from 'mongoose';
 import { Type } from '../enum/types.enum';
 
+import {
+  Reservation,
+  reservationDocument,
+} from '../../reservation/schema/reservation.schema';
+import { Status } from '../../reservation/enum/status.enum';
+
 export interface RoomResponse {
   id: string;
   hotelId: string;
@@ -21,17 +27,48 @@ export interface RoomResponse {
 
 @Injectable()
 export class RoomService {
-  constructor(@InjectModel(Room.name) private roomModel: Model<Room>) {}
+  constructor(
+    @InjectModel(Room.name) private roomModel: Model<RoomDocument>,
+    @InjectModel(Reservation.name)
+    private reservationModel: Model<reservationDocument>,
+  ) {}
 
   async create(createRoomDto: CreateRoomDto): Promise<RoomResponse> {
     const room = await new this.roomModel(createRoomDto).save();
     return this.mapToResponse(room);
   }
 
-  async findAll(hotelId?: string): Promise<RoomResponse[]> {
+  async findAll(
+    hotelId?: string,
+    checkIn?: string,
+    checkOut?: string,
+  ): Promise<RoomResponse[]> {
     const filter = hotelId ? { hotelId } : {};
     const rooms = await this.roomModel.find(filter).exec();
-    return rooms.map((r) => this.mapToResponse(r));
+
+    const reservedRoomIdsSet = new Set<string>();
+    if (checkIn && checkOut) {
+      const overlappingReservations = await this.reservationModel
+        .find({
+          status: { $ne: Status.CANCELLED },
+          $and: [
+            { startDate: { $lt: checkOut } },
+            { endDate: { $gt: checkIn } },
+          ],
+        })
+        .exec();
+
+      for (const res of overlappingReservations) {
+        if (res.roomIds && Array.isArray(res.roomIds)) {
+          res.roomIds.forEach((id) => reservedRoomIdsSet.add(id.toString()));
+        }
+      }
+    }
+
+    const availableRooms = rooms.filter(
+      (r) => !reservedRoomIdsSet.has(r._id.toString()),
+    );
+    return availableRooms.map((r) => this.mapToResponse(r));
   }
 
   async findOne(id: string): Promise<RoomResponse> {

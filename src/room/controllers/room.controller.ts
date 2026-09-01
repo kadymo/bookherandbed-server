@@ -35,8 +35,14 @@ export class RoomController {
 
   @Get()
   @ApiQuery({ name: 'hotelId', required: false, type: String })
-  findAll(@Query('hotelId') hotelId?: string) {
-    return this.roomService.findAll(hotelId);
+  @ApiQuery({ name: 'checkIn', required: false, type: String })
+  @ApiQuery({ name: 'checkOut', required: false, type: String })
+  findAll(
+    @Query('hotelId') hotelId?: string,
+    @Query('checkIn') checkIn?: string,
+    @Query('checkOut') checkOut?: string,
+  ) {
+    return this.roomService.findAll(hotelId, checkIn, checkOut);
   }
 
   @Get(':id')
