@@ -68,6 +68,9 @@ describe('ReservationService', () => {
     promotionModel = module.get(getModelToken(Promotion.name));
 
     jest.clearAllMocks();
+    mockReservationModel.find.mockReturnValue({
+      exec: jest.fn().mockResolvedValue([]),
+    });
   });
 
   it('should be defined', () => {
