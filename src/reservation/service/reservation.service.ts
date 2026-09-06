@@ -147,6 +147,7 @@ export class ReservationService {
       totalCost,
       appliedPromotion,
       adultCount,
+      status: (createReservationDto as any).status || Status.BUSY,
       ...rest,
     });
 

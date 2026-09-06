@@ -43,7 +43,7 @@ export class Reservation {
   @Prop({ required: true })
   endDate: string;
 
-  @Prop({ type: String, enum: Status })
+  @Prop({ type: String, enum: Status, default: Status.BUSY })
   status: Status;
 
   @Prop({ required: true })
