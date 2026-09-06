@@ -45,8 +45,9 @@ export class ReservationService {
       adultCount,
       childrenUnder5Count,
       childCount,
+      status,
       ...rest
-    } = createReservationDto as any;
+    } = createReservationDto;
 
     // Busca hotel
     const hotel = await this.hotelModel.findById(hotelId).exec();
@@ -147,7 +148,7 @@ export class ReservationService {
       totalCost,
       appliedPromotion,
       adultCount,
-      status: (createReservationDto as any).status || Status.BUSY,
+      status: status || Status.BUSY,
       ...rest,
     });
 
