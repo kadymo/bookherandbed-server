@@ -43,6 +43,8 @@ export class HotelService {
       city,
       country,
       guests,
+      adults,
+      children,
       name,
     } = filterDto || {};
 
@@ -78,7 +80,9 @@ export class HotelService {
       !checkOut &&
       minPrice === undefined &&
       maxPrice === undefined &&
-      guests === undefined
+      guests === undefined &&
+      adults === undefined &&
+      children === undefined
     ) {
       return candidateHotels;
     }
@@ -131,7 +135,7 @@ export class HotelService {
       hotelRoomsMap.get(hId)!.push(room);
     }
 
-    // Applying capacity filter
+    // Applying single-room capacity filter (hotel must have at least one room supporting the requested capacity)
     const filteredHotels = candidateHotels.filter((hotel) => {
       const hId = hotel._id.toString();
       const rooms = hotelRoomsMap.get(hId) || [];
@@ -140,7 +144,20 @@ export class HotelService {
         return false;
       }
 
-      if (guests !== undefined) {
+      if (adults !== undefined || children !== undefined) {
+        const reqAdults = adults !== undefined ? adults : 0;
+        const reqChildren = children !== undefined ? children : 0;
+
+        const hasSuitableRoom = rooms.some(
+          (room) =>
+            (room.adultCapacity || 0) >= reqAdults &&
+            (room.childcapacity || 0) >= reqChildren,
+        );
+
+        if (!hasSuitableRoom) {
+          return false;
+        }
+      } else if (guests !== undefined) {
         const totalCapacity = rooms.reduce(
           (sum, room) =>
             sum + (room.adultCapacity || 0) + (room.childcapacity || 0),

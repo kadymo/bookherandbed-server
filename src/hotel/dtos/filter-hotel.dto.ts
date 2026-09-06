@@ -43,6 +43,18 @@ export class FilterHotelDto {
   guests?: number;
 
   @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(1)
+  adults?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  children?: number;
+
+  @IsOptional()
   @IsString()
   name?: string;
 }
