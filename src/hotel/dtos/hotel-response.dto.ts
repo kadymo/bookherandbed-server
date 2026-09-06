@@ -34,27 +34,17 @@ export class HotelResponseDto {
     this.amenities = entity.amenities || [];
     this.images = entity.images || [];
 
-    const now = new Date();
     const promotions = (entity.promotions ||
       []) as unknown as PromotionDocument[];
     this.activePromotions = promotions
-      .filter((promo) => {
-        if (!promo || typeof promo !== 'object') {
-          return false;
-        }
-        const start = new Date(promo.startDate);
-        const end = new Date(promo.endDate);
-        return promo.isActive && now >= start && now <= end;
-      })
+      .filter((promo) => promo && typeof promo === 'object' && promo.isActive !== false)
       .map((promo) => new PromotionResponseDto(promo));
 
-    this.activeHolidays = holidays
-      .filter((h) => now >= h.startDate && now <= h.endDate)
-      .map((h) => ({
-        id: h._id.toString(),
-        name: h.name,
-        startDate: h.startDate,
-        endDate: h.endDate,
-      }));
+    this.activeHolidays = holidays.map((h) => ({
+      id: h._id.toString(),
+      name: h.name,
+      startDate: h.startDate,
+      endDate: h.endDate,
+    }));
   }
 }

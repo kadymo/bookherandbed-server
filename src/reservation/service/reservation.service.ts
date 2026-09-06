@@ -44,8 +44,9 @@ export class ReservationService {
       baseCost,
       adultCount,
       childrenUnder5Count,
+      childCount,
       ...rest
-    } = createReservationDto;
+    } = createReservationDto as any;
 
     // Busca hotel
     const hotel = await this.hotelModel.findById(hotelId).exec();
@@ -78,7 +79,7 @@ export class ReservationService {
     const hasHoliday = holidays.length > 0;
 
     const adultCountNum = Number(adultCount) || 0;
-    const childrenUnder5Num = Number(childrenUnder5Count) || 0;
+    const childrenUnder5Num = Number(childrenUnder5Count ?? childCount) || 0;
 
     // Determina promoções aplicáveis
     const applicablePromotions: PromotionDocument[] = [];

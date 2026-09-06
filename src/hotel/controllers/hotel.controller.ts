@@ -50,8 +50,7 @@ export class HotelController {
   async findOne(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
   ): Promise<HotelResponseDto> {
-    const hotel = await this.hotelService.findOne(id.toString());
-    return new HotelResponseDto(hotel);
+    return await this.hotelService.findOneHoliday(id.toString());
   }
 
   @Patch(':id')
